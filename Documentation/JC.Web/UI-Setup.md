@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - An existing ASP.NET Core project using Razor Pages or MVC views
 - A CSS framework matching the one you register — Bootstrap 5, Tailwind v4, or jc-tailwind-ui. Class names come from a per-framework dictionary; without the matching stylesheet the output renders as unstyled HTML rather than breaking
 - See [Installation](../../README.md#installation) for how to add JC-Packages to your project

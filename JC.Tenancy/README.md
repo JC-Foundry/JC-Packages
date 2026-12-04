@@ -2,7 +2,7 @@
 
 The application tenancy engine — tenant scope, EF Core query filters, a tenant store with caching, and safe and unsafe cross-tenant access. No dependency on ASP.NET Core and none on any identity package, so it behaves identically in a request, a background job and a console application.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -16,7 +16,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK
+- .NET 10.0 SDK or later
 - **JC.Core**, registered with `AddCore<AppDbContext>()`
 - A `DbContext` to hold the tenant table
 - An identity package is optional — without one, every scope starts in the null partition until told otherwise

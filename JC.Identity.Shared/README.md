@@ -2,7 +2,7 @@
 
 The identity runtime shared by every JC identity authority — the `IUserInfo` implementation, the claims projection, the account rules and the two-factor helper. No dependency on ASP.NET Core or ASP.NET Identity, so a worker service can take user attribution without the ASP.NET Core runtime.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -20,7 +20,7 @@ Reference it yourself when you are supplying identity from somewhere other than 
 
 ## Prerequisites
 
-- .NET 9.0 SDK
+- .NET 10.0 SDK or later
 - **JC.Core** — `IUserInfo` is a JC.Core contract
 - ASP.NET Core is **not** required
 

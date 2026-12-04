@@ -4,7 +4,7 @@ ASP.NET Core integration for [JC.FileStorage](https://github.com/JC-Foundry/JC-P
 
 Everything ASP.NET-specific lives here, which is what keeps JC.FileStorage itself host-agnostic.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -18,7 +18,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK, and an ASP.NET Core project
+- .NET 10.0 SDK or later, and an ASP.NET Core project
 - **JC.Core**, registered with `AddCore<AppDbContext>()`
 - **JC.Web**, which supplies the UI framework services the tag helper resolves
 - A `DbContext` implementing `IFileStorageDbContext`, and `FileStorage:BasePath` in configuration

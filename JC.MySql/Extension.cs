@@ -35,7 +35,7 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers the specified <typeparamref name="TContext"/> with the MySQL provider using Pomelo.
+    /// Registers the specified <typeparamref name="TContext"/> with the MySQL provider (Microting, Pomelo's successor).
     /// Auto-detects the MySQL server version from the connection string.
     /// </summary>
     /// <typeparam name="TContext">The DbContext type implementing <see cref="IDataDbContext"/>.</typeparam>

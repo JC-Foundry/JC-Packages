@@ -1,8 +1,8 @@
 # JC.MySql
 
-Registers a [JC.Core](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.Core) `DbContext` against MySQL using Pomelo.EntityFrameworkCore.MySql. Interchangeable with [JC.SqlServer](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.SqlServer) — the two present the same shape, so the provider is a one-line choice.
+Registers a [JC.Core](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.Core) `DbContext` against MySQL using Microting.EntityFrameworkCore.MySql, the successor to Pomelo.EntityFrameworkCore.MySql with the same API. Interchangeable with [JC.SqlServer](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.SqlServer) — the two present the same shape, so the provider is a one-line choice.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -16,7 +16,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK
+- .NET 10.0 SDK or later
 - **JC.Core**, registered with `AddCore<AppDbContext>()`
 - A reachable MySQL server — the server version is detected from the connection string at start-up
 
@@ -60,7 +60,7 @@ builder.Services.AddMySqlDatabase<AppDbContext>(
     addHealthCheck: false);
 ```
 
-The callback receives Pomelo's own `MySqlDbContextOptionsBuilder`, so anything the provider supports is reachable — retries, command timeouts and the rest. The migrations assembly is set for you before the callback runs.
+The callback receives the provider's own `MySqlDbContextOptionsBuilder`, so anything the provider supports is reachable — retries, command timeouts and the rest. The migrations assembly is set for you before the callback runs.
 
 ### Health checks
 

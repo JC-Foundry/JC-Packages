@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - JC.Core registered, with a `DbContext` to hold the tenant table
 - ASP.NET Core is **not** required. Tenant scope is established through a scoped factory rather than middleware, so the engine works unchanged in a request, a background job or a console application
 - An identity package is **not** required either — without one, every scope starts in the null partition until told otherwise

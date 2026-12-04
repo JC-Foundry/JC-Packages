@@ -4,7 +4,7 @@ JC.MySql and JC.SqlServer are interchangeable database provider packages. Both r
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - JC.Core already registered
 - A running MySQL or SQL Server instance
 - See [Installation](../../README.md#installation) for how to add JC-Packages to your project
@@ -14,7 +14,7 @@ JC.MySql and JC.SqlServer are interchangeable database provider packages. Both r
 Add a project reference to **one** of the database providers:
 
 ```xml
-<!-- MySQL (uses Pomelo.EntityFrameworkCore.MySql) -->
+<!-- MySQL (uses Microting.EntityFrameworkCore.MySql, the successor to Pomelo) -->
 <ProjectReference Include="path/to/JC.MySql/JC.MySql.csproj" />
 
 <!-- SQL Server (uses Microsoft.EntityFrameworkCore.SqlServer) -->
@@ -73,7 +73,7 @@ builder.Services.AddMySqlDatabase<AppDbContext>(
     connectionStringName: "DefaultConnection",
     mySqlOptions: mysql =>
     {
-        // Configure Pomelo MySqlDbContextOptionsBuilder here
+        // Configure the provider's MySqlDbContextOptionsBuilder here
         // e.g. mysql.EnableRetryOnFailure();
     },
     addHealthCheck: false

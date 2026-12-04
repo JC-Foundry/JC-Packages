@@ -38,7 +38,7 @@ Each package folder contains the following documents, written in the order liste
 # {Package} — Setup
 
 ## Prerequisites
-- .NET 9 SDK, and any package-specific requirements.
+- .NET 10 SDK or later, and any package-specific requirements.
 - Link back to root README installation instructions.
 
 ## 0. Add the package

@@ -2,7 +2,7 @@
 
 Hardening and helpers for ASP.NET Core, in five areas that register independently — security headers and cookies, client profiling, rate limiting, SEO, and UI tag helpers whose class names come from a swappable framework dictionary.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -16,7 +16,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK, and an ASP.NET Core project
+- .NET 10.0 SDK or later, and an ASP.NET Core project
 - **JC.Core**, registered with `AddCore<AppDbContext>()`
 - For the UI components: a CSS framework matching the one you register — Bootstrap 5, Tailwind v4, or jc-tailwind-ui
 - For encrypted cookies: a writable Data Protection key directory

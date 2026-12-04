@@ -2,7 +2,7 @@
 
 Registers a [JC.Core](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.Core) `DbContext` against SQL Server using Microsoft.EntityFrameworkCore.SqlServer. Interchangeable with [JC.MySql](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.MySql) — the two present the same shape, so the provider is a one-line choice.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -16,7 +16,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK
+- .NET 10.0 SDK or later
 - **JC.Core**, registered with `AddCore<AppDbContext>()`
 - A SQL Server instance and connection string
 

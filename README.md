@@ -1,6 +1,6 @@
 # JC-Packages
 
-A suite of .NET 9 NuGet packages providing shared infrastructure for .NET applications. Licensed under MIT.
+A suite of .NET 10 and .NET 11 NuGet packages providing shared infrastructure for .NET applications. Licensed under MIT.
 
 ## Packages
 
@@ -13,7 +13,7 @@ A suite of .NET 9 NuGet packages providing shared infrastructure for .NET applic
 | **JC.Identity.Shared.Web** | The ASP.NET Core half of JC.Identity.Shared — the claims and account-rule middleware | [Documentation](Documentation/JC.Identity.Shared/) |
 | **JC.CAP** | Single sign-on against CAP, the Central Admin Portal: an OpenIddict client, a token-backed session that refreshes silently, CAP's claims in ASP.NET Identity's vocabulary, role publishing, CAP's API, a member cache and branded links into CAP's account pages. The second identity authority on JC.Identity.Shared | [Documentation](Documentation/JC.CAP/) |
 | **JC.Tenancy** | Application tenancy — tenant scope, EF Core query filters, a tenant store with caching, and safe and unsafe cross-tenant access | [Documentation](Documentation/JC.Tenancy/) |
-| **JC.MySql** | MySQL database provider extensions using Pomelo.EntityFrameworkCore.MySql | [Database Setup](Documentation/JC.Core/Database-Setup.md) |
+| **JC.MySql** | MySQL database provider extensions using Microting.EntityFrameworkCore.MySql, the successor to Pomelo | [Database Setup](Documentation/JC.Core/Database-Setup.md) |
 | **JC.SqlServer** | SQL Server database provider extensions using Microsoft.EntityFrameworkCore.SqlServer | [Database Setup](Documentation/JC.Core/Database-Setup.md) |
 | **JC.Communication** | Email sending with multiple providers, in-app notifications with caching and logging, real-time messaging with threads/participants/read tracking, and database logging | [Documentation](Documentation/JC.Communication/) |
 | **JC.Communication.Web** | Razor tag helpers for JC.Communication — notification dropdown/badge/toasts, chat thread/list/input/participants, and contact form | [Documentation](Documentation/JC.Communication/) |
@@ -26,7 +26,7 @@ A suite of .NET 9 NuGet packages providing shared infrastructure for .NET applic
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 
 ## Installation
 
@@ -461,7 +461,7 @@ cd JC-Packages
 dotnet build
 ```
 
-No additional configuration or dependencies are required beyond the .NET 9 SDK.
+No additional configuration or dependencies are required beyond the .NET 11 SDK, which builds both targets.
 
 ## Versioning Strategy
 

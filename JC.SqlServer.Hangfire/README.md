@@ -4,7 +4,7 @@ One call that stands Hangfire up on SQL Server storage and starts a job server. 
 
 Standalone — it takes no dependency on JC.Core or any other JC package.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -18,7 +18,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK, and an ASP.NET Core project
+- .NET 10.0 SDK or later, and an ASP.NET Core project
 - A SQL Server instance the application can create tables in — the Hangfire schema is prepared on first run
 
 ## Quick start

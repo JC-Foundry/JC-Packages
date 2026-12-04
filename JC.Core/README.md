@@ -2,7 +2,7 @@
 
 The foundation every other JC package builds on. A repository and unit-of-work layer over EF Core with multi-DbContext support, an audit trail written automatically on `SaveChanges`, soft-delete, pagination — and the contracts the rest of the suite shares.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -16,7 +16,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK
+- .NET 10.0 SDK or later
 - A `DbContext` implementing `IDataDbContext` — extend `DataDbContext`, or `IdentityDataDbContext` when using [JC.Identity](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.Identity)
 - A database provider: [JC.SqlServer](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.SqlServer) or [JC.MySql](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.MySql)
 

@@ -2,7 +2,7 @@
 
 ASP.NET Core Razor tag helpers rendering [JC.Communication](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.Communication)'s features — notifications, messaging and a contact form. No class name or icon is hardcoded: both come from dictionaries selected by the CSS framework and icon set you register, which are independent choices.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -16,7 +16,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK, and an ASP.NET Core project using Razor Pages or MVC views
+- .NET 10.0 SDK or later, and an ASP.NET Core project using Razor Pages or MVC views
 - **JC.Communication**, with the features whose tag helpers you use — `AddNotifications` for the notification components, `AddMessaging` for the chat components
 - **JC.Web**, which supplies the UI framework services
 - A CSS framework matching the one you register: Bootstrap 5, Tailwind v4, or jc-tailwind-ui

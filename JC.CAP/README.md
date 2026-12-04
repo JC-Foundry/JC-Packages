@@ -2,7 +2,7 @@
 
 Single sign-on against CAP, the Central Admin Portal, wired into the JC suite. A user signs in at CAP and arrives back as an ordinary ASP.NET Core cookie session, with `IUserInfo` populated and stamped `IdentityAuthority.CAP`, so the rest of the suite works exactly as it does under JC.Identity. CAP owns the credentials, the second factor and the account pages; the application owns what its roles mean.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -18,7 +18,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK, and an ASP.NET Core project
+- .NET 10.0 SDK or later, and an ASP.NET Core project
 - An application registered at CAP by a CAP operator, which gives you a client id, a client secret shown once, and the two callback URIs below entered against it
 
 ## Quick start

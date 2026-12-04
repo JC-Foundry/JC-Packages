@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - An existing ASP.NET Core project using Razor Pages or MVC views
 - JC.Core registered — both JC.Communication and JC.Web depend on it
 - The JC.Communication features whose tag helpers you use: `AddNotifications` for the notification components, `AddMessaging` for the chat components. See [Notifications setup](Notifications-Setup.md) and [Messaging setup](Messaging-Setup.md)

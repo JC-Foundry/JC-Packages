@@ -5,6 +5,7 @@ See minor and patch releases below.
 
 | Version             | Date           | Summary                                                                                                                                                                                                     |
 |---------------------|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [v8.0.0](v8.0.0.md) | 4 December 2026 | Every package retargeted from net9.0 to net10.0 and net11.0; JC.MySql moves from Pomelo to Microting.EntityFrameworkCore.MySql, its successor, with no API change; JC.SqlServer.Hangfire references `Microsoft.Data.SqlClient` again |
 | [v7.0.0](v7.0.0.md) | 25 August 2026 | JC.Identity.Shared updated with new IdentityMiddlewareOptions implementation. Adds the ability to create rule sets so that Identity Middleware fires on specific configured rule sets matching a condition. |
 | [v6.0.0](v6.0.0.md) | 11 August 2026 | New JC.Tenancy, JC.Identity.Shared and JC.Identity.Shared.Web packages; tenant filtering becomes opt-in per DbContext; UI framework abstraction and SEO in JC.Web; email attachments                        |
 | [v5.0.0](v5.0.0.md) | 17 July 2026   | `IMultiTenancy` and `Tenant` move from JC.Identity to JC.Core, so any package can be tenant-scoped; new JC.FileStorage and JC.FileStorage.Web packages                                                      |

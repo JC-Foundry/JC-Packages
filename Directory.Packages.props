@@ -2,13 +2,60 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
+
+  <!-- A PackageVersion only sets the version; a project still needs its own PackageReference. -->
+
+  <!-- Internal packages: used only when UseLocalProjectReferences is false -->
   <ItemGroup>
-    <!-- Internal/shared JC packages -->
-    <PackageVersion Include="JC.Core" Version="7.1.0" />
+    <PackageVersion Include="JC.Core" Version="8.0.0" />
+    <PackageVersion Include="JC.Communication" Version="8.0.0" />
+    <PackageVersion Include="JC.FileStorage" Version="8.0.0" />
+    <PackageVersion Include="JC.Identity.Shared" Version="8.0.0" />
+    <PackageVersion Include="JC.Identity.Shared.Web" Version="8.0.0" />
+    <PackageVersion Include="JC.Web" Version="8.0.0" />
+    <PackageVersion Include="CAP.SSO" Version="2.0.0" />
+  </ItemGroup>
+
+  <!-- Third-party: one version for both targets -->
+  <ItemGroup>
+    <PackageVersion Include="AngleSharp" Version="1.7.1" />
+    <PackageVersion Include="AspNetCore.HealthChecks.MySql" Version="9.0.0" />
+    <PackageVersion Include="AspNetCore.HealthChecks.SqlServer" Version="9.0.0" />
+    <PackageVersion Include="DiffPlex" Version="1.7.2" />
+    <PackageVersion Include="Flurl.Http" Version="4.0.2" />
+    <PackageVersion Include="Hangfire.AspNetCore" Version="1.8.24" />
+    <PackageVersion Include="Hangfire.Core" Version="1.8.24" />
+    <PackageVersion Include="Hangfire.SqlServer" Version="1.8.24" />
+    <PackageVersion Include="HtmlSanitizer" Version="9.2.995" />
+    <PackageVersion Include="MailKit" Version="4.17.0" />
+    <PackageVersion Include="Markdig" Version="1.3.2" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.0.2" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="9.0.19" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.19" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="9.0.19" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.19" />
+    <PackageVersion Include="Microsoft.Identity.Client" Version="4.87.0" />
+    <PackageVersion Include="OpenIddict.Client.AspNetCore" Version="7.10.1" />
+    <PackageVersion Include="OpenIddict.Client.DataProtection" Version="7.10.1" />
+    <PackageVersion Include="OpenIddict.Client.SystemNetHttp" Version="7.10.1" />
+    <PackageVersion Include="QRCoder" Version="1.8.0" />
+    <PackageVersion Include="UAParser" Version="3.1.47" />
+  </ItemGroup>
+
+  <!-- Framework-aligned: versioned per target -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microting.EntityFrameworkCore.MySql" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microting.EntityFrameworkCore.MySql" Version="11.0.0" />
   </ItemGroup>
 </Project>

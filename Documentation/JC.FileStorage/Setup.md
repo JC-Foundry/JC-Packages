@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - An existing ASP.NET Core project with JC.Core registered
 - A writable directory on the host for file storage
 - JC.Tenancy is **optional** — it is only required for tenant isolation. Without it, every file belongs to the no-tenant scope

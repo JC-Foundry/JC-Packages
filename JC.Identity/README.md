@@ -2,7 +2,7 @@
 
 ASP.NET Core Identity wired into the JC suite. Identity and the audit trail share one `DbContext`, so every change is attributed to the signed-in user, and a claims factory plus middleware project that user onto `IUserInfo` — the contract the rest of the suite depends on.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -18,7 +18,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK, and an ASP.NET Core project
+- .NET 10.0 SDK or later, and an ASP.NET Core project
 - **JC.Core**, registered with `AddCore<AppDbContext>()`
 - A `DbContext` extending `IdentityDataDbContext<TUser, TRole>`
 - User and role types extending `BaseUser` and `BaseRole`

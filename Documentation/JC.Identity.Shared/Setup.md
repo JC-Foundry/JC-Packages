@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - JC.Core registered — `IUserInfo` is a JC.Core contract
 - ASP.NET Core is **not** required. This package carries no framework reference and runs from a console application, a worker service or a test host
 - See [Installation](../../README.md#installation) for how to add JC-Packages to your project

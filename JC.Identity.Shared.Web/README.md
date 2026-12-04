@@ -2,7 +2,7 @@
 
 The ASP.NET Core half of [JC.Identity.Shared](https://github.com/JC-Foundry/JC-Packages/blob/master/JC.Identity.Shared/README.md). Two middlewares and their builder extensions — one projecting the current principal onto `IUserInfo`, one enforcing the account rules — and nothing else.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -18,7 +18,7 @@ It references `JC.Identity.Shared`, so adding this alone is enough for a web hos
 
 ## Prerequisites
 
-- .NET 9.0 SDK, and an ASP.NET Core project
+- .NET 10.0 SDK or later, and an ASP.NET Core project
 - **JC.Identity.Shared**, registered with `AddSharedIdentityServices<TUserInfo>()`
 - An authentication scheme — this package projects a principal, it does not establish one
 

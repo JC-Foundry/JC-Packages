@@ -2,7 +2,7 @@
 
 Background job hosting for .NET applications, built on the single `IBackgroundJob` contract defined in JC.Core. Two independent paths share it — lightweight in-process recurring jobs, and Hangfire-backed jobs with cron scheduling and ad-hoc dispatch. Your job class holds only the work; looping, error handling and lifecycle belong to the infrastructure.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -16,7 +16,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK
+- .NET 10.0 SDK or later
 - **JC.Core** — `IBackgroundJob` is defined there
 - For the Hangfire path only: a configured Hangfire storage provider, such as [JC.SqlServer.Hangfire](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.SqlServer.Hangfire)
 

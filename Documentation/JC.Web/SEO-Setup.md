@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - An existing ASP.NET Core project using Razor Pages or MVC views
 - Routing registered, which every web application has — sitemap route discovery reads the application's endpoints
 - See [Installation](../../README.md#installation) for how to add JC-Packages to your project

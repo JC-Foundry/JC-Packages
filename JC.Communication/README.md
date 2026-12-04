@@ -2,7 +2,7 @@
 
 Application communication for .NET, in three features registered independently — email, in-app notifications, and messaging. Take only the ones you need; none of them assumes the others.
 
-Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 9 packages providing shared infrastructure for .NET applications.
+Part of [JC-Packages](https://github.com/JC-Foundry/JC-Packages), a suite of .NET 10 and .NET 11 packages providing shared infrastructure for .NET applications.
 
 ## Install
 
@@ -16,7 +16,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 ## Prerequisites
 
-- .NET 9.0 SDK
+- .NET 10.0 SDK or later
 - **JC.Core**, registered with `AddCore<AppDbContext>()`
 - **JC.Identity** for notifications and messaging — both require `IUserInfo`, and registration throws without it
 - A `DbContext` implementing the interfaces for the features you use: `IEmailDbContext`, `INotificationDbContext`, `IMessagingDbContext`

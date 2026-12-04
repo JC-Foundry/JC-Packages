@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - No database, `DbContext`, middleware or configuration file — JC.Content works on content in memory and reads nothing from `IConfiguration`
 - See [Installation](../../README.md#installation) for how to add JC-Packages to your project
 

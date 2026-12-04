@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - An existing ASP.NET Core project
 - An application registered at CAP by a CAP operator. That gives you a client id and a client secret, shown once, and is where the two callback URIs in [Quick setup](#1-quick-setup) are entered
 - See [Installation](../../README.md#installation) for how to add JC-Packages to your project

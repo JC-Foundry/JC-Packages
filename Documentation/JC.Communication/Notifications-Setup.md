@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - An existing ASP.NET Core project with JC.Core registered
 - An identity package registered, so that JC.Core's `IUserInfo` resolves — notifications are user-scoped. JC.Identity supplies it for local ASP.NET Identity; JC.Identity.Shared alone is enough for any other authority
 - See [Installation](../../README.md#installation) for how to add JC-Packages to your project

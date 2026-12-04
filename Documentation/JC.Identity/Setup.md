@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - An existing ASP.NET Core project with JC.Core registered
 - A database provider — see [JC.SqlServer](../../JC.SqlServer/README.md) or [JC.MySql](../../JC.MySql/README.md)
 - See [Installation](../../README.md#installation) for how to add JC-Packages to your project
