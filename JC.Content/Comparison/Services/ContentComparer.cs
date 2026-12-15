@@ -132,18 +132,18 @@ public class ContentComparer
             }
         }
 
-        if(positionOld < diff.PiecesOld.Length)
+        if(positionOld < diff.PiecesOld.Count)
             segments.Add(Unchanged(original, offsetsOld, offsetsNew,
-                positionOld, diff.PiecesOld.Length, positionNew));
+                positionOld, diff.PiecesOld.Count, positionNew));
 
         return segments;
     }
 
-    private static int[] BuildOffsets(string[] pieces)
+    private static int[] BuildOffsets(IReadOnlyList<string> pieces)
     {
-        var offsets = new int[pieces.Length + 1];
+        var offsets = new int[pieces.Count + 1];
 
-        for (var i = 0; i < pieces.Length; i++)
+        for (var i = 0; i < pieces.Count; i++)
             offsets[i + 1] = offsets[i] + pieces[i].Length;
 
         return offsets;

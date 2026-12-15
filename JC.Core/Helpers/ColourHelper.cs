@@ -74,7 +74,7 @@ public static class ColourHelper
         if (string.IsNullOrWhiteSpace(colour))
             return (false, colour);
 
-        if(colour.StartsWith("rgb("))
+        if(colour.StartsWith("rgb(", StringComparison.Ordinal))
             colour = colour[4..];
         
         if(colour.StartsWith('('))

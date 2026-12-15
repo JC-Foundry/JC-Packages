@@ -42,7 +42,7 @@ public class StorageService
         if(string.IsNullOrEmpty(tenantId) && !string.Equals(folder.Tenant, FolderModel.NullTenantName, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("The folder must belong to the default tenant.");
         
-        if(!string.IsNullOrEmpty(tenantId) && !string.Equals(folder.Tenant, tenantId))
+        if(!string.IsNullOrEmpty(tenantId) && !string.Equals(folder.Tenant, tenantId, StringComparison.Ordinal))
             throw new ArgumentException("The folder must belong to the same tenant as the file.");
     }
 
@@ -55,12 +55,12 @@ public class StorageService
             .AsQueryable().FilterDeleted(DeletedQueryType.OnlyActive);
         
         //Unable to do role check (JC.Identity) for cross-tenant query
-        if(!string.Equals(_tenant?.TenantId, tenantId))
+        if(!string.Equals(_tenant?.TenantId, tenantId, StringComparison.Ordinal))
             query = query.IgnoreQueryFilters()
                 .Where(f => f.TenantId == tenantId);
         
         //FileName is stored without its extension, so the lookup has to be keyed the same way
-        var name = NormalisationHelper.NormaliseFileName(fileName).ToLower();
+        var name = NormalisationHelper.NormaliseFileName(fileName).ToLowerInvariant();
         return await query.FirstOrDefaultAsync(f => f.FolderName.ToLower() == folder.Name.ToLower() 
                                                     && f.FileName.ToLower() == name);
     }

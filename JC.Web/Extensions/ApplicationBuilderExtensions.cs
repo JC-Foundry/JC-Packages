@@ -174,7 +174,7 @@ public static class ApplicationBuilderExtensions
     {
         var profileDictionary = app.ApplicationServices.GetService<CookieProfileDictionary>();
         if (profileDictionary == null)
-            throw new ArgumentNullException(nameof(profileDictionary), 
+            throw new ArgumentNullException(nameof(app), 
                 "CookieProfileDictionary is not registered. Call AddCookieServices() before PopulateCookieProfiles().");
 
         foreach (var profile in standardCookies)

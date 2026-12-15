@@ -67,7 +67,7 @@ public class SavedFile : AuditModel, IMultiTenancy
             if(!string.Equals(folder.Tenant, FolderModel.NullTenantName, StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("The folder must belong to the default tenant.");
         }
-        else if(!string.Equals(folder.Tenant, TenantId))
+        else if(!string.Equals(folder.Tenant, TenantId, StringComparison.Ordinal))
             throw new ArgumentException("The folder must belong to the same tenant as the saved file.");
         
         FolderName = folder.Name;

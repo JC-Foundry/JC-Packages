@@ -38,11 +38,11 @@ public class FilePathProvider
     {
         var result = _folderRegistry.TryGetFolders(folder.Tenant, out var folders);
         if (!result || folders == null)
-            throw new ArgumentException($"Tenant '{folder.Tenant}' not found.", nameof(folder.Tenant));
+            throw new ArgumentException($"Tenant '{folder.Tenant}' not found.", nameof(folder));
         
         var fm = folders.FirstOrDefault(f => string.Equals(f.Name, folder.Name, StringComparison.OrdinalIgnoreCase));
         if (fm == null)
-            throw new ArgumentException($"Folder '{folder.Name}' not found.", nameof(folder.Name));
+            throw new ArgumentException($"Folder '{folder.Name}' not found.", nameof(folder));
         
         var path = Path.Combine(_basePath, fm.Tenant, fm.Name);
         EnsureFolderExists(path);
@@ -62,7 +62,7 @@ public class FilePathProvider
         
         var subFolderList = subFolders
             .Where(f => !string.IsNullOrWhiteSpace(f) 
-                        && !f.StartsWith("..") 
+                        && !f.StartsWith("..", StringComparison.Ordinal) 
                         && !f.StartsWith('/')
                         && !f.StartsWith('\\') 
                         && ValidSubFolder(f))

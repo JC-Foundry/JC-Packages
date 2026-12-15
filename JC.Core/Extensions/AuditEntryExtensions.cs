@@ -33,7 +33,7 @@ public static class AuditEntryExtensions
         
         if (!string.IsNullOrWhiteSpace(search))
         {
-            search = search.ToLower();
+            search = search.ToLowerInvariant();
             query = trailSearch.KeyIsUserId
                 ? query.Where(a => (!string.IsNullOrEmpty(a.TableName) && a.TableName.ToLower().Contains(search))
                                    || (!string.IsNullOrEmpty(a.EntityKey) && a.EntityKey.ToLower().Contains(search)))

@@ -123,5 +123,5 @@ internal sealed class LineChunker : IContentChunker
 /// </remarks>
 internal sealed class DiffPlexChunker(IContentChunker chunker) : IChunker
 {
-    public string[] Chunk(string str) => chunker.Chunk(str);
+    public IReadOnlyList<string> Chunk(string str) => chunker.Chunk(str);
 }

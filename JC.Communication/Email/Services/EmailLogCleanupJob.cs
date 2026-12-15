@@ -73,7 +73,7 @@ public class EmailLogCleanupJob<TContext> : IBackgroundJob
 
         if (retention >= emailLogs.Count)
         {
-            _logger.LogInformation("Skipping email log cleanup as retention ({0}) is greater than existing logs ({1}).", 
+            _logger.LogInformation("Skipping email log cleanup as retention ({Retention}) is greater than existing logs ({LogCount}).", 
                 retention, emailLogs.Count);
             return;
         }

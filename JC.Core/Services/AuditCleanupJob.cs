@@ -56,7 +56,7 @@ public class AuditCleanupJob<TContext> : IBackgroundJob
         //Skip if retention is greater than number of existing audits:
         if (retention >= oldAudits.Count)
         {
-            _logger.LogInformation("Skipping audit cleanup as retention ({0}) is greater than existing audits ({1}).", 
+            _logger.LogInformation("Skipping audit cleanup as retention ({Retention}) is greater than existing audits ({AuditCount}).", 
                 retention, oldAudits.Count);
             return;
         }

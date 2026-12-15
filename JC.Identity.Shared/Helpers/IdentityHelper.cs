@@ -87,7 +87,7 @@ public class IdentityHelper
         var fields = typeof(T)
             .GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)
             .Where(f => f.IsLiteral && !f.IsInitOnly && f.FieldType == typeof(string))
-            .Where(f => !f.Name.EndsWith("Desc"))
+            .Where(f => !f.Name.EndsWith("Desc", StringComparison.Ordinal))
             .ToList();
 
         var result = new List<RoleRecord>();

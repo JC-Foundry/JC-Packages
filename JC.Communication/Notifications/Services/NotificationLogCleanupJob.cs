@@ -52,7 +52,7 @@ public class NotificationLogCleanupJob<TContext> : IBackgroundJob
 
         if (retention >= logs.Count)
         {
-            _logger.LogInformation("Skipping notification log cleanup as retention ({0}) is greater than existing logs ({1}).",
+            _logger.LogInformation("Skipping notification log cleanup as retention ({Retention}) is greater than existing logs ({LogCount}).",
                 retention, logs.Count);
             return;
         }

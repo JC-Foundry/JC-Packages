@@ -62,7 +62,7 @@ public class QrCodeHelper
         {
             QrCodeFormat.Svg => GenerateSvg(data),
             QrCodeFormat.Base64 => GenerateBase64Png(data),
-            _ => throw new ArgumentOutOfRangeException(nameof(_format))
+            _ => throw new InvalidOperationException($"Unsupported QR code format '{_format}'.")
         };
     }
 

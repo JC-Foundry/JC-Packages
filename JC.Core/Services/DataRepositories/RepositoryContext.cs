@@ -95,7 +95,7 @@ public class RepositoryContext<T> : IRepositoryContext<T>
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error adding entities to database of type {type}.", typeof(T));
+            _logger.LogError(ex, "Error adding entities to database of type {Type}.", typeof(T));
             throw;
         }
 
@@ -129,7 +129,7 @@ public class RepositoryContext<T> : IRepositoryContext<T>
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error updating entities in database of type {type}.", typeof(T));
+            _logger.LogError(ex, "Error updating entities in database of type {Type}.", typeof(T));
             throw;
         }
 
@@ -170,7 +170,7 @@ public class RepositoryContext<T> : IRepositoryContext<T>
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error updating entities in database of type {type} when soft deleting.", typeof(T));
+            _logger.LogError(ex, "Error updating entities in database of type {Type} when soft deleting.", typeof(T));
             throw;
         }
 
@@ -211,7 +211,7 @@ public class RepositoryContext<T> : IRepositoryContext<T>
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error updating entities in database of type {type} when restoring.", typeof(T));
+            _logger.LogError(ex, "Error updating entities in database of type {Type} when restoring.", typeof(T));
             throw;
         }
 
@@ -239,7 +239,7 @@ public class RepositoryContext<T> : IRepositoryContext<T>
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error deleting entities from database of type {type}.", typeof(T));
+            _logger.LogError(ex, "Error deleting entities from database of type {Type}.", typeof(T));
             throw;
         }
     }

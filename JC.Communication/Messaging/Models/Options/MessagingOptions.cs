@@ -42,16 +42,16 @@ public class MessagingOptions
 public enum ThreadActivityLoggingMode
 {
     /// <summary>No thread activity is logged.</summary>
-    None,
+    None = 0,
 
     /// <summary>Message send events are logged.</summary>
-    Message,
+    Message = 1,
 
     /// <summary>Participant addition events are logged.</summary>
-    ParticipantAdded,
+    ParticipantAdded = 2,
 
     /// <summary>Participant removal events are logged.</summary>
-    ParticipantRemoved,
+    ParticipantRemoved = 4,
 
     /// <summary>All thread activity types are logged.</summary>
     All = Message | ParticipantAdded | ParticipantRemoved

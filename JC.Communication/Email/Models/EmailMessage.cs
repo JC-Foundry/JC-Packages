@@ -261,7 +261,7 @@ public sealed class EmailMessage
         var contentLog = new EmailContentLog
         {
             EmailLogId = log.Id,
-            HtmlBodyRaw = string.Equals(HtmlBody, PlainBody) ? null : HtmlBody,
+            HtmlBodyRaw = string.Equals(HtmlBody, PlainBody, StringComparison.Ordinal) ? null : HtmlBody,
             PlainBody = PlainBody
         };
 

@@ -1,6 +1,7 @@
 using JC.Communication.Email.Models;
 using JC.Communication.Email.Models.Options;
 using JC.Communication.Logging.Services;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
@@ -61,7 +62,7 @@ public class SmtpRelayEmailService : IEmailService
         {
             var msg = BuildEmail.BuildMimeMessage(message, _config);
 
-            using var client = new SmtpClient();
+            await using var client = new SmtpClient();
             client.Timeout = _options.TimeoutMs;
             client.SslProtocols = _options.SslProtocol;
 
@@ -86,10 +87,10 @@ public class SmtpRelayEmailService : IEmailService
                 await client.AuthenticateAsync("apikey", secret, cancellationToken);
 
             var timeStamp = DateTime.UtcNow;
-            var serverResponse = await client.SendAsync(msg, cancellationToken);
+            var sendResult = await client.SendAsync(msg, cancellationToken);
             await client.DisconnectAsync(true, cancellationToken);
 
-            result = new EmailSendResult(timeStamp, EmailProvider.SmtpRelay, serverResponse);
+            result = new EmailSendResult(timeStamp, EmailProvider.SmtpRelay, sendResult.ResponseText);
         }
         catch (Exception ex)
         {

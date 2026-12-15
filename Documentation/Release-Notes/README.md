@@ -44,6 +44,15 @@ See minor and patch releases below.
 
 ---
 
+### Version 8
+#### v8.0.x
+
+| Version | Packages | Date             | Summary |
+|---------|----------|------------------|---------|
+| 8.0.1   | Global   | 15 December 2026 | NuGet packages updated, including MailKit 5, HtmlSanitizer 11 and DiffPlex 1.9, with patched versions of `Newtonsoft.Json` and `Microsoft.Bcl.Cryptography` referenced directly. Fixes `ThreadActivityLoggingMode.ParticipantRemoved`, which shared its value with `All` and so logged every activity type; it is now `4` and `All` is `7`, so recompile, and update any configuration storing the number. Anything using `ContentSanitiserOptions.Configure` should be checked against HtmlSanitizer 11. Minor logging, exception and string comparison fixes. |
+
+---
+
 ### Version 7
 #### v7.1.x
 

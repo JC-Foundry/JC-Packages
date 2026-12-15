@@ -301,7 +301,7 @@ public partial class ContentSecurityPolicyBuilder
         // Must be a valid relative path (single leading slash, not //) or absolute URI
         if (trimmed.StartsWith('/'))
         {
-            if (trimmed.StartsWith("//"))
+            if (trimmed.StartsWith("//", StringComparison.Ordinal))
                 throw new ArgumentException($"Invalid report URI '{uri}'. Protocol-relative URIs are not allowed.");
         }
         else if (!Uri.IsWellFormedUriString(trimmed, UriKind.Absolute))
