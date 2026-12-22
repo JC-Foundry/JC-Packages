@@ -51,6 +51,12 @@ See minor and patch releases below.
 ---
 
 ### Version 8
+#### v8.1.x
+
+| Version | Packages | Date             | Summary |
+|---------|----------|------------------|---------|
+| 8.1.1   | JC.CAP   | 22 December 2026 | Takes CAP.SSO 2.0.1. CAP.SSO, the contract package shared with CAP, now lives in this repository rather than CAP's own, and keeps its separate version. 2.0.1 has no code change; it moves to JC.Identity.Shared 8.1.0 and references a patched `Microsoft.Bcl.Cryptography` directly. |
+
 #### v8.0.x
 
 | Version | Packages | Date             | Summary |

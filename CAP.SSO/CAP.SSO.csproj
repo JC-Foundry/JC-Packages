@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Authors>jcraik</Authors>
+        <Company>JC Foundry</Company>
+        <Product>JC-Packages CAP.SSO</Product>
+        <Copyright>Copyright © JC Foundry</Copyright>
+        <IsPackable>true</IsPackable>
+
+        <!-- Ships IntelliSense to consumers, and turns a broken cref or an orphaned doc block into a build
+             warning. With it off both are completely silent. -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+        <RepositoryUrl>https://github.com/JC-Foundry/JC-Packages</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageProjectUrl>https://github.com/JC-Foundry/JC-Packages</PackageProjectUrl>
+        
+        <PackageId>CAP.SSO</PackageId>
+        <Version>2.0.1</Version>
+        <Description>Shared class library for SSO in CAP (Central Admin Portal). Provides common classes and interfaces for both JC.CAP and the CAP web app.</Description>
+        <PackageTags>SSO;CAP;JC-Packages;</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+    
+    <ItemGroup Condition="'$(UseLocalProjectReferences)' == 'true'">
+        <ProjectReference Include="..\JC.Identity.Shared\JC.Identity.Shared.csproj" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(UseLocalProjectReferences)' != 'true'">
+        <PackageReference Include="JC.Identity.Shared" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="OpenIddict.Abstractions" />
+        <!-- Pinned: the transitive version has a known advisory -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+
+</Project>

@@ -11,7 +11,7 @@
     <PackageVersion Include="JC.Identity.Shared" Version="8.1.0" />
     <PackageVersion Include="JC.Identity.Shared.Web" Version="8.1.0" />
     <PackageVersion Include="JC.Web" Version="8.1.0" />
-    <PackageVersion Include="CAP.SSO" Version="2.0.0" />
+    <PackageVersion Include="CAP.SSO" Version="2.0.1" />
   </ItemGroup>
   <!-- Third-party: one version for both targets -->
   <ItemGroup>
@@ -29,6 +29,7 @@
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <PackageVersion Include="Microsoft.Identity.Client" Version="4.93.0" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="OpenIddict.Abstractions" Version="7.10.1" />
     <PackageVersion Include="OpenIddict.Client.AspNetCore" Version="7.10.1" />
     <PackageVersion Include="OpenIddict.Client.DataProtection" Version="7.10.1" />
     <PackageVersion Include="OpenIddict.Client.SystemNetHttp" Version="7.10.1" />
