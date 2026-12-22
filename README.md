@@ -12,6 +12,7 @@ A suite of .NET 10 and .NET 11 NuGet packages providing shared infrastructure fo
 | **JC.Identity.Shared** | The identity runtime shared by every authority — the default `IUserInfo` implementation, the claims projection, account rules, two-factor helpers. The contract itself lives in JC.Core. No ASP.NET Core dependency | [Documentation](Documentation/JC.Identity.Shared/) |
 | **JC.Identity.Shared.Web** | The ASP.NET Core half of JC.Identity.Shared — the claims and account-rule middleware | [Documentation](Documentation/JC.Identity.Shared/) |
 | **JC.CAP** | Single sign-on against CAP, the Central Admin Portal: an OpenIddict client, a token-backed session that refreshes silently, CAP's claims in ASP.NET Identity's vocabulary, role publishing, CAP's API, a member cache and branded links into CAP's account pages. The second identity authority on JC.Identity.Shared | [Documentation](Documentation/JC.CAP/) |
+| **CAP.SSO** | The contract between CAP and the applications signing in through it — endpoint paths, scope and claim names, the API's DTOs and the redirect URI rules. Arrives with JC.CAP | [README](CAP.SSO/README.md) |
 | **JC.Tenancy** | Application tenancy — tenant scope, EF Core query filters, a tenant store with caching, and safe and unsafe cross-tenant access | [Documentation](Documentation/JC.Tenancy/) |
 | **JC.MySql** | MySQL database provider extensions using Microting.EntityFrameworkCore.MySql, the successor to Pomelo | [Database Setup](Documentation/JC.Core/Database-Setup.md) |
 | **JC.SqlServer** | SQL Server database provider extensions using Microsoft.EntityFrameworkCore.SqlServer | [Database Setup](Documentation/JC.Core/Database-Setup.md) |
@@ -46,7 +47,8 @@ JC.Core (foundation — no JC dependencies)
 ├── JC.Identity.Shared
 │   ├── JC.Identity.Shared.Web
 │   ├── JC.Identity (depends on both halves)
-│   └── JC.CAP (depends on both halves, and on CAP.SSO from the CAP repository)
+│   ├── CAP.SSO
+│   └── JC.CAP (depends on both halves, and on CAP.SSO)
 ├── JC.Tenancy
 ├── JC.Web
 ├── JC.Communication
@@ -483,6 +485,7 @@ No additional configuration or dependencies are required beyond the .NET 11 SDK,
 - **Major** and **Minor** are shared across the full package suite
 - A **Major** or **Minor** bump in any package updates **all packages**
 - **Patch** versions are normally **package-specific**
+- **`CAP.SSO` is versioned separately**: it follows the contract CAP serves, not the suite, so its version does not match the other packages
 - **`JC.Core` is the exception**: any patch update to `JC.Core` bumps the patch version of all packages **that depend on JC.Core** — which is every package except the standalone JC.SqlServer.Hangfire, and includes those depending on it transitively (JC.Identity.Shared.Web through JC.Identity.Shared, JC.Communication.Web and JC.FileStorage.Web through their own parents)
 
 ### What this means

@@ -34,6 +34,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JC.Content", "JC.Content\JC
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JC.CAP", "JC.CAP\JC.CAP.csproj", "{BECB20BC-FBF8-4FE1-871E-90825B032032}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CAP.SSO", "CAP.SSO\CAP.SSO.csproj", "{76D67AE3-12A7-4038-89D1-78F39EE7B948}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -248,6 +250,8 @@ Global
 		{BECB20BC-FBF8-4FE1-871E-90825B032032}.Release|x64.Build.0 = Release|Any CPU
 		{BECB20BC-FBF8-4FE1-871E-90825B032032}.Release|x86.ActiveCfg = Release|Any CPU
 		{BECB20BC-FBF8-4FE1-871E-90825B032032}.Release|x86.Build.0 = Release|Any CPU
+		{76D67AE3-12A7-4038-89D1-78F39EE7B948}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76D67AE3-12A7-4038-89D1-78F39EE7B948}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
