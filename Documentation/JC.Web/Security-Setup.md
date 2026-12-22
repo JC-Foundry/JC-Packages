@@ -21,6 +21,9 @@ See [Versioning Strategy](../../README.md#versioning-strategy) to understand whi
 ### Services — `Program.cs`
 
 ```csharp
+// Opt-in — reads Docker secrets into configuration. Call it before anything reads a setting
+builder.Configuration.AddDockerSecrets();
+
 // Security headers and cookie services only
 builder.Services.AddSecurityDefaults(builder.Configuration);
 
@@ -128,6 +131,39 @@ Default cookie attributes applied to every cookie created through `ICookieServic
 2. `UseClientProfiling()` — `UseRequestMetadata()` then `UseBotFilter()`
 
 ## 2. Full configuration
+
+### AddDockerSecrets — Docker secrets
+
+Adds each file in the secrets directory to configuration. It is not part of `AddWebDefaults` or `AddSecurityDefaults`.
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddDockerSecrets(secretsPath: "/run/secrets");
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `secretsPath` | `string` | `"/run/secrets"` | Absolute path of the directory holding the secrets, one file per secret |
+
+The file name is the configuration key, with `__` standing for `:`, and the file's contents are the value. This Compose file supplies `ConnectionStrings:DefaultConnection`:
+
+```yaml
+services:
+  app:
+    secrets:
+      - ConnectionStrings__DefaultConnection
+
+secrets:
+  ConnectionStrings__DefaultConnection:
+    file: ./secrets/connection-string.txt
+```
+
+**Where the directory does not exist, nothing is added**, so the call is safe in local development. It also means a missing mount is not reported: the setting is simply absent.
+
+**Order matters twice.** Call it straight after `CreateBuilder`, since a value read earlier will not include the secrets. Sources added later win, so secrets override `appsettings.json`, environment variables and command-line arguments.
+
+Secrets are read once at start-up. Restart the application to pick up a changed one.
 
 ### AddWebDefaults — combined registration
 

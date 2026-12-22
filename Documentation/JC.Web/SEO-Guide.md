@@ -101,7 +101,7 @@ builder.Services.AddSitemap(builder.Configuration, options =>
 });
 ```
 
-Locations may be site-relative or absolute. Relative paths resolve against `BaseUrl`, falling back to the request's scheme and host; absolute URLs are emitted unchanged, which is what lets you list a subdomain you do not serve.
+Locations may be site-relative or absolute. Relative paths resolve against `BaseUrl`, falling back to the request's scheme and host; absolute HTTP(S) URLs are emitted unchanged, which is what lets you list a subdomain you do not serve. Entries with any other scheme are skipped with a logged warning.
 
 ### Priority, change frequency and lastmod
 

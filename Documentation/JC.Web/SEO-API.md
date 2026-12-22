@@ -28,7 +28,7 @@ Creates an empty entry. Exists for configuration binding, which needs a paramete
 
 | Property | Type | Default | Access | Description |
 |----------|------|---------|--------|-------------|
-| `Location` | `string` | `""` | get; set; | The page location. Site-relative paths resolve against the configured base URL when written; absolute URLs are emitted unchanged. |
+| `Location` | `string` | `""` | get; set; | The page location. Site-relative paths resolve against the configured base URL when written; absolute HTTP(S) URLs are emitted unchanged. Protocol-relative URLs take the base URL's scheme. Any other scheme is skipped with a logged warning. |
 | `LastModified` | `DateTime?` | `null` | get; set; | When the page last changed. Omitted from the output when null. Written as a plain date when the time component is midnight, otherwise as an ISO-8601 UTC timestamp. |
 | `ChangeFrequency` | `ChangeFrequency?` | `null` | get; set; | How often the page is expected to change. Omitted when null. Written lower-cased. Advisory only — Google ignores it. |
 | `Priority` | `double?` | `null` | get; set; | Relative importance within this site, from 0.0 to 1.0. Omitted when null, and clamped to that range when written, since an out-of-range value invalidates the whole document. Advisory only — Google ignores it. |
@@ -160,7 +160,7 @@ Sets the meta description. Falls back to `SeoMetaOptions.DefaultDescription` whe
 |-----------|------|---------|-------------|
 | `url` | `string` | — | Absolute URL, or a site-relative path. |
 
-Sets the canonical URL, also emitted as `og:url`. A relative value is resolved against `SeoMetaOptions.BaseUrl`; without a base URL it is emitted unchanged, and a relative canonical is widely ignored by search engines.
+Sets the canonical URL, also emitted as `og:url`. A relative value is resolved against `SeoMetaOptions.BaseUrl`; without a base URL it is emitted unchanged, and a relative canonical is widely ignored by search engines. A protocol-relative URL takes the base URL's scheme. A value with a scheme other than HTTP(S) is omitted.
 
 #### Image(string url)
 

@@ -29,6 +29,9 @@ namespace JC.Web.Extensions;
 /// </summary>
 public static class ServiceCollectionExtensions
 {
+    public static IConfigurationBuilder AddDockerSecrets(this IConfigurationBuilder builder, string secretsPath = "/run/secrets")
+        => builder.AddKeyPerFile(secretsPath, optional: true);
+    
     /// <summary>
     /// Registers all JC.Web services: security headers, cookie services, and client profiling.
     /// This is the recommended single entry point for consuming applications.

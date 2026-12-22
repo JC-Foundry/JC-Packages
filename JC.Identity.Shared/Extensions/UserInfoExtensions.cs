@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using JC.Core.Models;
 using JC.Identity.Shared.Authentication;
@@ -110,7 +111,7 @@ public static class UserInfoExtensions
             userInfo.TwoFactorEnabled = string.Equals(principal.FindFirst(DefaultClaims.TwoFactorEnabled)?.Value, trueValue, StringComparison.OrdinalIgnoreCase);
 
             userInfo.LockoutEnabled = string.Equals(principal.FindFirst(DefaultClaims.LockoutEnabled)?.Value, trueValue, StringComparison.OrdinalIgnoreCase);
-            userInfo.LockoutEnd = DateTime.TryParse(principal.FindFirst(DefaultClaims.LockoutEnd)?.Value, out var lockoutEnd) ? lockoutEnd : null;
+            userInfo.LockoutEnd = DateTime.TryParse(principal.FindFirst(DefaultClaims.LockoutEnd)?.Value, CultureInfo.InvariantCulture, out var lockoutEnd) ? lockoutEnd : null;
 
             userInfo.AccessFailedCount = int.TryParse(principal.FindFirst(DefaultClaims.AccessFailedCount)?.Value, out var accessFailedCount) ? accessFailedCount : 0;
             userInfo.IsEnabled = string.Equals(principal.FindFirst(DefaultClaims.IsEnabled)?.Value, trueValue, StringComparison.OrdinalIgnoreCase);
@@ -119,8 +120,8 @@ public static class UserInfoExtensions
             if (!string.IsNullOrEmpty(tenantId)) userInfo.TenantId = tenantId;
 
             userInfo.DisplayName = principal.FindFirst(DefaultClaims.DisplayName)?.Value;
-            userInfo.LastLoginUtc = DateTime.TryParse(principal.FindFirst(DefaultClaims.LastLoginUtc)?.Value, out var lastLoginUtc) ? lastLoginUtc : null;
-            userInfo.RegistrationUtc = DateTime.TryParse(principal.FindFirst(DefaultClaims.RegistrationUtc)?.Value, out var registrationUtc) ? registrationUtc : null;
+            userInfo.LastLoginUtc = DateTime.TryParse(principal.FindFirst(DefaultClaims.LastLoginUtc)?.Value, CultureInfo.InvariantCulture, out var lastLoginUtc) ? lastLoginUtc : null;
+            userInfo.RegistrationUtc = DateTime.TryParse(principal.FindFirst(DefaultClaims.RegistrationUtc)?.Value, CultureInfo.InvariantCulture, out var registrationUtc) ? registrationUtc : null;
 
             userInfo.RequiresPasswordChange = string.Equals(principal.FindFirst(DefaultClaims.RequirePasswordChange)?.Value, trueValue, StringComparison.OrdinalIgnoreCase);
 

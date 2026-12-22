@@ -1,4 +1,5 @@
 using JC.Communication.Messaging.Models.DomainModels;
+using JC.Core.Helpers;
 
 namespace JC.Communication.Messaging.Models;
 
@@ -48,7 +49,7 @@ public class ChatModel
         ChatName = thread.Name;
         ChatDescription = thread.Description;
         IsDefaultThread = thread.IsDefaultThread;
-        LastActivity = thread.LastActivityUtc?.ToLocalTime().ToString(dateFormat) ?? "Never";
+        LastActivity = thread.LastActivityUtc?.ToLocalTime().ToString(dateFormat, CoreHelpers.Culture) ?? "Never";
         IsGroupChat = thread.IsGroup();
         
         if(thread.ChatMetadata != null)

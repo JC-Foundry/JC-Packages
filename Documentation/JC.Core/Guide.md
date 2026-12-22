@@ -1071,6 +1071,21 @@ Results are cached after the first call. The list is derived from all specific c
 
 **Nuance:** You can pass an `ILogger` to `GetCountries()` to log warnings for cultures that fail to create a `RegionInfo`. This is optional — without it, failed cultures are silently skipped.
 
+### Culture
+
+`CoreHelpers.Culture` is the culture set at [start-up](Setup.md#configureculture--application-culture), for formatting a value the same way wherever the code runs:
+
+```csharp
+public class InvoiceFormatter
+{
+    public string DueDate(Invoice invoice) => invoice.DueDate.ToString("d", CoreHelpers.Culture);
+}
+```
+
+`ConfigureCulture` also makes it the default for the application's threads, so `ToString("d")` alone gives the same result unless something has set a culture explicitly, as request localisation does.
+
+**Nuance:** use it for display only. Values another system or a later request will parse, such as claims, should use `CultureInfo.InvariantCulture`.
+
 ### ConstHelper
 
 Discovers all `const` fields on a type using reflection:

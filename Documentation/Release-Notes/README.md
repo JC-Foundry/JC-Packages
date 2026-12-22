@@ -21,6 +21,12 @@ See minor and patch releases below.
 
 ## Minor releases
 
+### v8.x.x
+
+| Version                  | Date             | Summary |
+|--------------------------|------------------|---------|
+| [8.1.0](Minor/v8.1.0.md) | 22 December 2026 | `CoreHelpers.ConfigureCulture` sets an application's culture; `AddDockerSecrets` in JC.Web reads Docker secrets into configuration; sitemap, canonical and image URLs fixed on Linux; duplicate `type` removed from JSON-LD |
+
 ### v7.x.x
 
 | Version                  | Date             | Summary                                                                                                                                                                                                                 |
