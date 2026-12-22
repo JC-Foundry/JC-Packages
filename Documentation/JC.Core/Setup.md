@@ -135,6 +135,24 @@ Aside from `applicationName`, `AddCore` registers all services with sensible def
 
 `CoreAuditOptions` is a plain options class resolved through `IOptions<CoreAuditOptions>`; passing `applicationName` to `AddCore` is the only configuration it needs. See the [Guide](Guide.md#distinguishing-applications) for the shared-database scenario in full.
 
+### ConfigureCulture — application culture
+
+Sets the default culture for the application's threads, and the culture the suite formats display dates under. Call it once at the top of `Program.cs`:
+
+```csharp
+CoreHelpers.ConfigureCulture("en-GB");
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `culture` | `string` | `"en-GB"` | A culture name, such as `"fr-FR"` |
+
+**Without this call**, the application's threads keep the host's culture, while dates the suite formats for display still use `en-GB`.
+
+**Globalisation-invariant mode is not supported.** Alpine-based .NET images enable it by default, and named cultures do not exist there, so `CoreHelpers.Culture` cannot be created. Install ICU in the image and set `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT` to `false`.
+
+See the [Guide](Guide.md#culture) for formatting with the configured culture.
+
 ### Accessing repositories
 
 There is no registration step for individual entity types. Repositories are obtained at runtime from `IRepositoryManager` — inject it and call `GetRepository<T>()` for any entity type, or `For<TContext>()` to target a [managed context](#multiple-dbcontexts--managed-contexts). Contexts are created on demand and cached for the lifetime of the scope. See the [Guide](Guide.md) for usage.

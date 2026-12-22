@@ -159,6 +159,12 @@ builder.Services.AddHangfireJob<AuditCleanupJob<AppDbContext>>(o => o.Cron = "0 
 
 Extensions for strings (slugs, display names, truncation, masking), enums (display names, descriptions), dates (relative time), plus colour and country helpers.
 
+`CoreHelpers.ConfigureCulture()` sets the application's default culture, and the one the suite formats display dates under:
+
+```csharp
+CoreHelpers.ConfigureCulture("en-GB");
+```
+
 ## Defaults
 
 | Behaviour | Default |
@@ -167,6 +173,7 @@ Extensions for strings (slugs, display names, truncation, masking), enums (displ
 | Save behaviour | Immediate — pass `saveNow: false` to batch |
 | Audit trail | On for entities extending `AuditModel` |
 | `AuditEntry.SourceApplication` | `null` unless `applicationName` is passed to `AddCore` |
+| `CoreHelpers.Culture` | `en-GB` |
 | Repository registration per entity | None required — obtained from `IRepositoryManager` at runtime |
 
 ## Documentation

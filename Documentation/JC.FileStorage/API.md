@@ -201,7 +201,7 @@ The subfolders are not validated here — `FilePathProvider.GetStaticPath` drops
 
 `LastModifiedUtc` converted to local time and formatted, or null when `LastModifiedUtc` is null — so a view can bind it directly and render nothing for a file that was never found on disk.
 
-**"Local" is the server's time zone, not the viewer's,** and `format` is applied under the ambient `CultureInfo.CurrentCulture`. Read `LastModifiedUtc` and convert it yourself where either matters. Throws `FormatException` if `format` is not a valid format string.
+**"Local" is the server's time zone, not the viewer's,** and `format` is applied under `CoreHelpers.Culture`, which is `en-GB` unless the application calls `ConfigureCulture`. Read `LastModifiedUtc` and convert it yourself where either matters. Throws `FormatException` if `format` is not a valid format string.
 
 #### RefreshLastModified(FilePathProvider pathProvider)
 

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using JC.Core.Enums;
+// ReSharper disable EntityFramework.ModelValidation.UnlimitedStringLength
 
 namespace JC.Core.Models.Auditing;
 

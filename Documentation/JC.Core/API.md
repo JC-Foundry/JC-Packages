@@ -984,7 +984,7 @@ Static helper for retrieving country names and ISO codes derived from .NET's bui
 |-----------|------|---------|-------------|
 | `logger` | `ILogger?` | `null` | Optional logger for warnings when a culture fails to resolve to a `RegionInfo`. |
 
-Returns all countries derived from `CultureInfo.GetCultures(CultureTypes.SpecificCultures)`, deduplicated by ISO code and sorted alphabetically by name. Results are cached in a static field after the first invocation.
+Returns all countries derived from `CultureInfo.GetCultures(CultureTypes.SpecificCultures)`, deduplicated by ISO code and sorted by name using an ordinal, case-insensitive comparison, so names beginning with an accented letter follow Z. Results are cached in a static field after the first invocation.
 
 ---
 
@@ -1040,12 +1040,13 @@ Returns all `const` fields declared on `T` (including inherited fields) as a dic
 
 **Namespace:** `JC.Core.Helpers`
 
-Static helper carrying the suite's own identifiers, and the shared display-name normalisation that `StringExtensions.ToDisplayName` and `EnumExtensions` are built on. That normalisation itself is `internal`; only the identifiers and `PackageDisplay` are callable from outside the package.
+Static helper carrying the suite's own identifiers, and the shared display-name normalisation that `StringExtensions.ToDisplayName` and `EnumExtensions` are built on. That normalisation itself is `internal`; only the identifiers, the culture members and `PackageDisplay` are callable from outside the package.
 
 ### Fields
 
 | Field | Type | Value | Access | Description |
 |-------|------|-------|--------|-------------|
+| `Culture` | `static CultureInfo` | `en-GB` | public | The culture the suite formats display dates under. Set through `ConfigureCulture`; the field is also publicly writable, but assigning it directly leaves the thread defaults unchanged. |
 | `PackageName` | `const string` | `JCP` | public | The suite's short name. |
 | `PackageVersionPrefix` | `const string` | `v` | public | The prefix placed before the version in a display string. |
 | `PackageVersion` | `const string` | The current suite version | public | Hand-maintained, and not derived from the assembly version. It has to be bumped by hand each release. |
@@ -1067,6 +1068,20 @@ Static helper carrying the suite's own identifiers, and the shared display-name 
 Builds a single line of the form `{introText} {name} {prefix}{PackageVersion}`, intended for a footer or a startup banner.
 
 Throws `ArgumentException` when `introText` is null or whitespace. The two override parameters behave differently: a null or whitespace value falls back to the default rather than throwing, so only `introText` can fail the call.
+
+#### ConfigureCulture(string culture = "en-GB")
+
+**Returns:** `void`
+
+**Static.**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `culture` | `string` | `"en-GB"` | A culture name, such as `"fr-FR"`. |
+
+Sets `Culture` to the named culture, then assigns it to `CultureInfo.DefaultThreadCurrentCulture` and `CultureInfo.DefaultThreadCurrentUICulture`. A thread or request whose culture has been set explicitly keeps its own.
+
+Throws `CultureNotFoundException` when the runtime does not recognise the name.
 
 ---
 

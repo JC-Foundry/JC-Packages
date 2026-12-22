@@ -30,7 +30,7 @@ public static class CountryHelper
             })
             .Where(c => c != null)
             .DistinctBy(c => c!.Code)
-            .OrderBy(c => c!.Name)
+            .OrderBy(c => c!.Name, StringComparer.OrdinalIgnoreCase)
             .ToList()!;
     }
 

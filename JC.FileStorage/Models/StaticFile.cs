@@ -1,3 +1,4 @@
+using JC.Core.Helpers;
 using JC.FileStorage.Helpers;
 using JC.FileStorage.Services;
 
@@ -12,7 +13,7 @@ public class StaticFile
     public string FileName => $"{Name}{Extension}";
     
     public DateTime? LastModifiedUtc { get; internal set; }
-    public string? LastModified(string format) => LastModifiedUtc?.ToLocalTime().ToString(format);
+    public string? LastModified(string format) => LastModifiedUtc?.ToLocalTime().ToString(format, CoreHelpers.Culture);
     
     public IReadOnlyList<string> SubFolders { get; } = [];
 

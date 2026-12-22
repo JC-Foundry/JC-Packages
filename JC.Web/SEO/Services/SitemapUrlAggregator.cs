@@ -1,8 +1,10 @@
+using JC.Web.SEO.Helpers;
 using JC.Web.SEO.Models;
 using JC.Web.SEO.Models.Options;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace JC.Web.SEO.Services;
@@ -27,7 +29,8 @@ internal sealed class SitemapUrlAggregator(
     EndpointDataSource endpointDataSource,
     IEnumerable<ISitemapUrlProvider> providers,
     SitemapStartTime startTime,
-    IOptions<SitemapOptions> options)
+    IOptions<SitemapOptions> options,
+    ILogger<SitemapUrlAggregator> logger)
 {
     private readonly SitemapOptions _options = options.Value;
 
@@ -55,7 +58,16 @@ internal sealed class SitemapUrlAggregator(
         // path discovery already found with only the start-up timestamp.
         var deduplicated = new Dictionary<string, SitemapUrl>(StringComparer.OrdinalIgnoreCase);
         foreach (var url in collected.Where(u => !string.IsNullOrWhiteSpace(u.Location)))
+        {
+            // Skipped rather than thrown, so one bad entry cannot take down the whole sitemap.
+            if (!SeoUrlResolver.IsSupported(url.Location))
+            {
+                logger.LogWarning("Sitemap entry {Location} is not a web URL or site-relative path and was skipped.", url.Location);
+                continue;
+            }
+
             deduplicated[url.Location] = url;
+        }
 
         return deduplicated.Values
             .OrderBy(u => u.Location, StringComparer.Ordinal)

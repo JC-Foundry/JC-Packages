@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using JC.Web.SEO.Helpers;
 using JC.Web.SEO.Models;
 
 namespace JC.Web.SEO.Services;
@@ -41,7 +42,7 @@ internal static class SitemapXmlWriter
     {
         var entries = Enumerable.Range(1, fileCount)
             .Select(index => new XElement(Ns + "sitemap",
-                new XElement(Ns + "loc", ToAbsolute(baseUrl, BuildChunkPath(sitemapPath, index))),
+                new XElement(Ns + "loc", SeoUrlResolver.Resolve(baseUrl, BuildChunkPath(sitemapPath, index))),
                 new XElement(Ns + "lastmod", FormatTimestamp(lastModified))));
 
         var document = new XDocument(
@@ -67,7 +68,7 @@ internal static class SitemapXmlWriter
     private static XElement BuildUrlElement(SitemapUrl url, string baseUrl)
     {
         var element = new XElement(Ns + "url",
-            new XElement(Ns + "loc", ToAbsolute(baseUrl, url.Location)));
+            new XElement(Ns + "loc", SeoUrlResolver.Resolve(baseUrl, url.Location)));
 
         if (url.LastModified.HasValue)
             element.Add(new XElement(Ns + "lastmod", FormatTimestamp(url.LastModified.Value)));
@@ -98,11 +99,6 @@ internal static class SitemapXmlWriter
             ? value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
             : DateTime.SpecifyKind(value, DateTimeKind.Utc)
                 .ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
-
-    private static string ToAbsolute(string baseUrl, string location)
-        => Uri.TryCreate(location, UriKind.Absolute, out var absolute)
-            ? absolute.ToString()
-            : $"{baseUrl.TrimEnd('/')}/{location.TrimStart('/')}";
 
     private static string Render(XDocument document)
         => document.Declaration + Environment.NewLine + document;

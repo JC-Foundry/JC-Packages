@@ -400,7 +400,7 @@ if (response.Result)
 
 The timestamp is captured when the file is registered, and again immediately after every read that reaches the disk, so the date describes the content being handed back. Through the cache that holds: a cache hit returns the date captured by the read that filled the entry, not a newer one.
 
-**Local means the server's time zone**, and the format is applied under whatever `CultureInfo.CurrentCulture` is at the time. Read `LastModifiedUtc` directly and convert it yourself where the viewer's zone or a fixed culture matters:
+**Local means the server's time zone**, and the format is applied under `CoreHelpers.Culture`, which is `en-GB` unless the application calls `ConfigureCulture`. Read `LastModifiedUtc` directly and convert it yourself where the viewer's zone or a fixed culture matters:
 
 ```csharp
 var utc = response.File?.LastModifiedUtc;

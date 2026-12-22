@@ -1,9 +1,12 @@
+using System.Globalization;
 using System.Text;
 
 namespace JC.Core.Helpers;
 
 public static class CoreHelpers
 {
+    public static CultureInfo Culture = CultureInfo.GetCultureInfo("en-GB");
+    
     /// <summary>The default package name for JC Packages</summary>
     public const string PackageName = "JCP";
     
@@ -11,7 +14,7 @@ public static class CoreHelpers
     public const string PackageVersionPrefix = "v";
     
     /// <summary>The current version for JC Packages</summary>
-    public const string PackageVersion = "8.0.0";
+    public const string PackageVersion = "8.1.0";
 
     /// <summary>
     /// Generates a display string for a package, combining an optional introductory text,
@@ -32,6 +35,14 @@ public static class CoreHelpers
         var name = string.IsNullOrWhiteSpace(displayNameOverride) ? PackageName : displayNameOverride;
         var prefix = string.IsNullOrWhiteSpace(versionPrefixOverride) ? PackageVersionPrefix : versionPrefixOverride;
         return $"{introText.Trim()} {name} {prefix}{PackageVersion}";
+    }
+
+    public static void ConfigureCulture(string culture = "en-GB")
+    {
+        Culture = CultureInfo.GetCultureInfo(culture);
+
+        CultureInfo.DefaultThreadCurrentCulture = Culture;
+        CultureInfo.DefaultThreadCurrentUICulture = Culture;
     }
     
     /// <summary>

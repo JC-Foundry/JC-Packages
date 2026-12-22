@@ -131,8 +131,8 @@ public class SeoBuilder(SeoMetaOptions? options = null)
         var builder = new StringBuilder();
 
         var description = _description ?? _options.DefaultDescription;
-        var image = ToAbsolute(_image ?? _options.DefaultImage);
-        var canonical = ToAbsolute(_canonical);
+        var image = SeoUrlResolver.Resolve(_options.BaseUrl, _image ?? _options.DefaultImage);
+        var canonical = SeoUrlResolver.Resolve(_options.BaseUrl, _canonical);
 
         if (!string.IsNullOrWhiteSpace(_title))
             builder.Append("<title>").Append(Encode(BuildTitle(_title))).AppendLine("</title>");
@@ -182,16 +182,6 @@ public class SeoBuilder(SeoMetaOptions? options = null)
         var follow = _follow ?? _options.DefaultFollow;
 
         return $"{(index ? "index" : "noindex")},{(follow ? "follow" : "nofollow")}";
-    }
-
-    private string? ToAbsolute(string? url)
-    {
-        if (string.IsNullOrWhiteSpace(url) || string.IsNullOrWhiteSpace(_options.BaseUrl))
-            return url;
-
-        return Uri.TryCreate(url, UriKind.Absolute, out _)
-            ? url
-            : $"{_options.BaseUrl.TrimEnd('/')}/{url.TrimStart('/')}";
     }
 
     private static void AppendNamedMeta(StringBuilder builder, string name, string? content)

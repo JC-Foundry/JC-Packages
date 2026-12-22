@@ -1,5 +1,7 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace JC.Web.SEO.Helpers.JsonLd;
 
@@ -20,7 +22,7 @@ public abstract class SchemaObject
     /// <summary>
     /// The schema.org type name, for example <c>Product</c>.
     /// </summary>
-    [JsonPropertyName("@type")]
+    [JsonPropertyName(JsonLdSerialiser.TypePropertyName)]
     [JsonPropertyOrder(-1)]
     public abstract string Type { get; }
 }
@@ -30,6 +32,9 @@ public abstract class SchemaObject
 /// </summary>
 internal static class JsonLdSerialiser
 {
+    /// <summary>The JSON-LD keyword naming an object's schema.org type.</summary>
+    internal const string TypePropertyName = "@type";
+
     /// <summary>
     /// Serialisation settings for JSON-LD output.
     /// </summary>
@@ -44,7 +49,8 @@ internal static class JsonLdSerialiser
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        WriteIndented = false
+        WriteIndented = false,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { RemoveDuplicateType } }
     };
 
     /// <summary>
@@ -54,4 +60,21 @@ internal static class JsonLdSerialiser
     /// <returns>The JSON representation.</returns>
     public static string Serialise(object value)
         => JsonSerializer.Serialize(value, value.GetType(), Options);
+
+    /// <summary>
+    /// Drops the extra <c>type</c> property: overrides of <see cref="SchemaObject.Type"/> do not inherit its JSON name.
+    /// </summary>
+    private static void RemoveDuplicateType(JsonTypeInfo typeInfo)
+    {
+        if (!typeof(SchemaObject).IsAssignableFrom(typeInfo.Type))
+            return;
+
+        for (var i = typeInfo.Properties.Count - 1; i >= 0; i--)
+        {
+            var property = typeInfo.Properties[i];
+            if (property.Name != TypePropertyName
+                && property.AttributeProvider is MemberInfo { Name: nameof(SchemaObject.Type) })
+                typeInfo.Properties.RemoveAt(i);
+        }
+    }
 }

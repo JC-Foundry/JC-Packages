@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using JC.Identity.Models;
 using JC.Identity.Shared.Authentication;
@@ -30,13 +31,13 @@ public class DefaultClaimsPrincipalFactory<TUser, TRole>(
         defaultClaims.AddClaim(new Claim(DefaultClaims.PhoneNumberConfirmed, user.PhoneNumberConfirmed.ToString()));
         defaultClaims.AddClaim(new Claim(DefaultClaims.TwoFactorEnabled, user.TwoFactorEnabled.ToString()));
         defaultClaims.AddClaim(new Claim(DefaultClaims.LockoutEnabled, user.LockoutEnabled.ToString()));
-        defaultClaims.AddClaim(new Claim(DefaultClaims.LockoutEnd, user.LockoutEnd?.ToString("O") ?? ""));
+        defaultClaims.AddClaim(new Claim(DefaultClaims.LockoutEnd, user.LockoutEnd?.ToString("O", CultureInfo.InvariantCulture) ?? ""));
         defaultClaims.AddClaim(new Claim(DefaultClaims.AccessFailedCount, user.AccessFailedCount.ToString()));
         
         defaultClaims.AddClaim(new Claim(DefaultClaims.TenantId, user.TenantId ?? ""));
         defaultClaims.AddClaim(new Claim(DefaultClaims.DisplayName, user.DisplayName ?? ""));
-        defaultClaims.AddClaim(new Claim(DefaultClaims.LastLoginUtc, user.LastLoginUtc?.ToString("O") ?? ""));
-        defaultClaims.AddClaim(new Claim(DefaultClaims.RegistrationUtc, user.RegistrationUtc?.ToString("O") ?? ""));
+        defaultClaims.AddClaim(new Claim(DefaultClaims.LastLoginUtc, user.LastLoginUtc?.ToString("O", CultureInfo.InvariantCulture) ?? ""));
+        defaultClaims.AddClaim(new Claim(DefaultClaims.RegistrationUtc, user.RegistrationUtc?.ToString("O", CultureInfo.InvariantCulture) ?? ""));
         defaultClaims.AddClaim(new Claim(DefaultClaims.IsEnabled, user.IsEnabled.ToString()));
         
         defaultClaims.AddClaim(new Claim(DefaultClaims.RequirePasswordChange, user.RequirePasswordChange.ToString()));

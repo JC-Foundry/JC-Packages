@@ -26,6 +26,9 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 ### Services — `Program.cs`
 
 ```csharp
+// Opt-in: reads Docker secrets from /run/secrets into configuration, where present
+builder.Configuration.AddDockerSecrets();
+
 builder.Services.AddCore<AppDbContext>();
 
 // Security headers, cookies, client profiling and the UI services
@@ -195,6 +198,7 @@ Under either Tailwind framework, import the shipped safelist — Tailwind cannot
 | `AddWebDefaults` | Security headers, cookies (encrypted), client profiling, UI services |
 | Rate limiting | **Not** included — opt in with `AddRateLimiting` |
 | SEO | **Not** included — opt in with `AddSeo` |
+| Docker secrets | **Not** included — opt in with `AddDockerSecrets` |
 | UI framework / icon set | Bootstrap / Bootstrap Icons |
 | Rate limiting strategy | Sliding window, 100 requests per minute, partitioned by client IP |
 | Proxy header trust | Off |

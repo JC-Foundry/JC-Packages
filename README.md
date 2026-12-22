@@ -167,6 +167,9 @@ Entities opt in by implementing `IMultiTenancy`, which lives in JC.Core — mark
 ### JC.Web
 
 ```csharp
+// Optional: read Docker secrets into configuration, before anything uses it
+builder.Configuration.AddDockerSecrets();
+
 builder.Services.AddCore<AppDbContext>();
 
 // Register all services
@@ -180,7 +183,7 @@ builder.Services.AddRateLimiting();
 app.UseRateLimiting();
 ```
 
-See [JC.Web documentation](Documentation/JC.Web/) for security headers, cookie management, client profiling, rate limiting, bug reporter, and UI helpers.
+See [JC.Web documentation](Documentation/JC.Web/) for Docker secrets, security headers, cookie management, client profiling, rate limiting, bug reporter, and UI helpers.
 
 ### JC.Communication
 
