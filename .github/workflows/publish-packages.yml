@@ -1,0 +1,107 @@
+name: Publish changed NuGet packages
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    if: github.repository == 'JC-Foundry/JC-Packages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare package versions across the whole push
+        id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          def packages(ref):
+              result = {}
+              for path in git("ls-tree", "-r", "--name-only", ref).decode().splitlines():
+                  if not path.endswith(".csproj"):
+                      continue
+                  project = ET.fromstring(git("show", f"{ref}:{path}"))
+                  name = project.findtext("PropertyGroup/PackageId")
+                  if not name or project.findtext("PropertyGroup/IsPackable") == "false":
+                      continue
+                  version = project.findtext("PropertyGroup/PackageVersion") or project.findtext("PropertyGroup/Version")
+                  if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?", version or ""):
+                      raise SystemExit(f"Expected an explicit package ID and version in {path}")
+                  if name.lower() in result:
+                      raise SystemExit(f"Duplicate package ID: {name}")
+                  result[name.lower()] = (version, name, path)
+              if not result:
+                  raise SystemExit(f"No packable projects found in {ref}")
+              return result
+
+          before = os.environ["BEFORE"]
+          if before == "0" * 40:
+              raise SystemExit("No prior master commit. Refusing a full publication.")
+          old = packages(before)
+          current = packages("HEAD")
+          plan = Path(os.environ["RUNNER_TEMP"]) / "packages.tsv"
+          with plan.open("w") as out, open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              for key, (version, name, path) in sorted(current.items()):
+                  previous = old[key][0] if key in old else None
+                  if previous == version:
+                      continue
+                  message = f"- {name}: {previous or 'new'} → {version}"
+                  print(message)
+                  print(message, file=summary)
+                  print(path, name, version, sep="\t", file=out)
+              changed = out.tell() > 0
+              if not changed:
+                  print("No package versions changed. Nothing to pack or publish.", file=summary)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"changed={str(changed).lower()}", file=output)
+          PY
+
+      - uses: actions/setup-dotnet@v5
+        if: steps.plan.outputs.changed == 'true'
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Pack only selected projects
+        if: steps.plan.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/release"
+          while IFS=$'\t' read -r project id version; do
+            dotnet pack "./$project" -c Release -o "$RUNNER_TEMP/release" -p:ContinuousIntegrationBuild=true -m:1 -p:UseSharedCompilation=false
+            test -s "$RUNNER_TEMP/release/$id.$version.nupkg"
+          done < "$RUNNER_TEMP/packages.tsv"
+          test "$(find "$RUNNER_TEMP/release" -name '*.nupkg' | wc -l)" -eq "$(wc -l < "$RUNNER_TEMP/packages.tsv")"
+
+      - name: Publish to GitHub Packages
+        if: steps.plan.outputs.changed == 'true' && github.ref == 'refs/heads/master'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          config="$RUNNER_TEMP/nuget-push.config"
+          trap 'rm -f "$config"' EXIT
+          printf '%s\n' '<configuration><packageSources><clear /></packageSources></configuration>' > "$config"
+          dotnet nuget add source https://nuget.pkg.github.com/JC-Foundry/index.json \
+            --configfile "$config" --name foundry --username "$GITHUB_ACTOR" --password "$TOKEN" --store-password-in-clear-text
+          for package in "$RUNNER_TEMP"/release/*.nupkg; do
+            dotnet nuget push "$package" --configfile "$config" --source foundry --api-key "$TOKEN" --skip-duplicate
+          done
