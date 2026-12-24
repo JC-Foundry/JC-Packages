@@ -88,9 +88,22 @@ def write_commit(head, edits):
 
 
 def main():
-    number = int(os.environ["PR_NUMBER"])
     repo = "JC-Foundry/JC-Packages"
-    pr = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/pulls/{number}"]))
+    if os.environ.get("PR_NUMBER"):
+        number = int(os.environ["PR_NUMBER"])
+        pr = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/pulls/{number}"]))
+    else:
+        branch = os.environ["RUN_BRANCH"]
+        if not branch.startswith("dependabot/nuget/"):
+            raise ValueError("Unexpected source branch")
+        pulls = json.loads(subprocess.check_output([
+            "gh", "api", "--method", "GET", f"repos/{repo}/pulls",
+            "-f", f"head=JC-Foundry:{branch}", "-f", "base=master", "-f", "state=open",
+        ]))
+        if len(pulls) != 1 or pulls[0]["head"]["ref"] != branch or pulls[0]["head"]["sha"] != os.environ["RUN_SHA"]:
+            print("No matching open PR at the checked commit. Skipping stale run.")
+            return
+        pr = pulls[0]
     head = pr["head"]["sha"]
     branch = pr["head"]["ref"]
     if not (pr["state"] == "open" and pr["user"]["id"] == 49699333
