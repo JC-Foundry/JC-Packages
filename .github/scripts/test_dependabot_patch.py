@@ -1,10 +1,12 @@
+import json
 import os
+from unittest.mock import patch
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from dependabot_patch import git, plan, read, write_commit
+from dependabot_patch import git, main, plan, read, write_commit
 
 
 class PatchTests(unittest.TestCase):
@@ -34,6 +36,46 @@ class PatchTests(unittest.TestCase):
     def commit(self):
         git("add", ".")
         git("commit", "-qm", "fixture")
+
+    def test_workflow_run(self):
+        branch = "dependabot/nuget/example"
+        repo = "JC-Foundry/JC-Packages"
+        head = git("rev-parse", "deps").decode().strip()
+        pr = {"state": "open", "user": {"id": 49699333, "login": "dependabot[bot]"},
+              "base": {"ref": "master"}, "head": {"repo": {"full_name": repo}, "sha": head, "ref": branch}}
+        git("remote", "add", "origin", ".")
+        git("branch", branch, head)
+        git("switch", "-q", "master")
+        original = subprocess.check_output
+
+        def api(args, **kwargs):
+            if args[0] == "gh":
+                return json.dumps([pr]).encode()
+            return original(args, **kwargs)
+
+        def dispatch(args, **kwargs):
+            if args[0] == "gh":
+                calls.append(args)
+                return
+            return run(args, **kwargs)
+
+        calls = []
+        run = subprocess.run
+        with patch.dict(os.environ, PR_NUMBER="", RUN_BRANCH=branch, RUN_SHA="stale",
+                        RUNNER_TEMP=os.getcwd()), patch.object(subprocess, "check_output", api), patch.object(
+                            subprocess, "run", dispatch):
+            main()
+            self.assertFalse(calls)
+            os.environ["RUN_SHA"] = head
+            pr["user"]["id"] = 1
+            with self.assertRaisesRegex(ValueError, "Dependabot"):
+                main()
+            pr["user"]["id"] = 49699333
+            main()
+            result = git("rev-parse", branch).decode().strip()
+            self.assertNotEqual(head, result)
+            self.assertEqual(calls[0][-1], f"sha={result}")
+            self.assertEqual(plan("master", result), {})
 
     def test_grouped_and_repeat(self):
         edits = plan("master", "deps")

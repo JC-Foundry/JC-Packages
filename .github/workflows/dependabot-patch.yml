@@ -1,9 +1,10 @@
 name: Patch Dependabot NuGet packages
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
-    branches: [master]
+  workflow_run:
+    workflows: ["Check NuGet PR"]
+    types: [completed]
+    branches: ['dependabot/nuget/**']
   workflow_dispatch:
     inputs:
       pr:
@@ -14,7 +15,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: nuget-patch-${{ github.event.pull_request.number || inputs.pr }}
+  group: nuget-patch-${{ github.event.workflow_run.head_branch || inputs.pr }}
   cancel-in-progress: false
 
 jobs:
@@ -22,9 +23,9 @@ jobs:
     if: >-
       github.repository == 'JC-Foundry/JC-Packages' && github.ref == 'refs/heads/master' &&
       (github.event_name == 'workflow_dispatch' ||
-       (github.event.pull_request.user.login == 'dependabot[bot]' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        startsWith(github.event.pull_request.head.ref, 'dependabot/nuget/')))
+       (github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -40,5 +41,7 @@ jobs:
       - name: Bump packages and dispatch validation on the PR branch
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+          PR_NUMBER: ${{ inputs.pr }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: python3 .github/scripts/dependabot_patch.py
