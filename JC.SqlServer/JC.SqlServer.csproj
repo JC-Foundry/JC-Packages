@@ -19,6 +19,7 @@
     <ItemGroup>
       <PackageReference Include="AspNetCore.HealthChecks.SqlServer" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+      <PackageReference Include="Microsoft.Identity.Client" />
     </ItemGroup>
 
     <!-- The README ships in the package: it is the landing page on a feed, and the
