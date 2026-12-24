@@ -11,6 +11,6 @@ public class GithubBackgroundJobOptions
     /// <summary>Gets or sets how many days after being reported an issue is still retried. Defaults to 7; 0 means no limit.</summary>
     public ushort UnsentIssueRetryMaxAgeDays { get; set; } = 7;
 
-    /// <summary>Gets or sets the maximum number of issues attempted per run. Defaults to 50; 0 means no limit.</summary>
+    /// <summary>Gets or sets the maximum number of issues sent per run, not counting any GitHub rejects. Defaults to 50; 0 means no limit.</summary>
     public ushort UnsentIssueRetryChunkingValue { get; set; } = 50;
 }

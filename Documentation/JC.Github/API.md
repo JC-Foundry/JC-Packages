@@ -212,9 +212,9 @@ Background job that sends reports to GitHub that could not be sent when they wer
 
 **Returns:** `Task`
 
-Does nothing if `EnableUnsentIssueRetryJob` is `false`. Otherwise selects reports where `ReportSent` and `Closed` are `false` and `ExternalId` is `null`, created within `UnsentIssueRetryMaxAgeDays`, oldest first, up to `UnsentIssueRetryChunkingValue`. Each is created on GitHub, then saved with `ReportSent = true` and its `ExternalId`.
+Does nothing if `EnableUnsentIssueRetryJob` is `false`. Otherwise selects reports where `ReportSent` and `Closed` are `false` and `ExternalId` is `null`, created within `UnsentIssueRetryMaxAgeDays`, oldest first, until `UnsentIssueRetryChunkingValue` have been sent. Each is created on GitHub, then saved with `ReportSent = true` and its `ExternalId`.
 
-A `422` response is logged and the run moves on to the next report. Any other GitHub failure is logged and ends the run without throwing. Database failures propagate.
+A `422` response is logged and the run moves on to the next report, without counting it towards the limit. Any other GitHub failure is logged and ends the run without throwing. Database failures propagate.
 
 If a webhook has already recorded the new GitHub issue, that record is deleted and the original report is kept, taking its `Closed` value.
 

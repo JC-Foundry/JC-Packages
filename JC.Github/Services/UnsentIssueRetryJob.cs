@@ -41,14 +41,14 @@ public class UnsentIssueRetryJob : IBackgroundJob
             return;
         }
 
-        var unsent = await GetUnsentIssuesAsync(cancellationToken);
-        if (unsent.Count == 0) return;
-
+        var limit = _options.UnsentIssueRetryChunkingValue;
         var sent = 0;
-        foreach (var issue in unsent)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
+        var rejected = 0;
 
+        // Rejected reports do not count towards the limit, or enough of them would block newer ones on every run.
+        while ((limit == 0 || sent < limit)
+               && await GetNextUnsentIssueAsync(rejected, cancellationToken) is { } issue)
+        {
             int issueNumber;
             try
             {
@@ -58,6 +58,7 @@ public class UnsentIssueRetryJob : IBackgroundJob
             {
                 // GitHub refused this report's content, so the others may still succeed.
                 _logger.LogError(ex, "GitHub rejected reported issue {IssueId}.", issue.Id);
+                rejected++;
                 continue;
             }
             catch (Exception ex)
@@ -70,10 +71,12 @@ public class UnsentIssueRetryJob : IBackgroundJob
             sent++;
         }
 
-        _logger.LogInformation("Sent {Sent} of {Count} unsent reported issues to GitHub.", sent, unsent.Count);
+        if (sent > 0 || rejected > 0)
+            _logger.LogInformation("Sent {Sent} unsent reported issues to GitHub. {Rejected} were rejected.", sent, rejected);
     }
 
-    private async Task<List<ReportedIssue>> GetUnsentIssuesAsync(CancellationToken cancellationToken)
+    // Sent reports drop out of the query, so the ones rejected in this run are always the first in it.
+    private async Task<ReportedIssue?> GetNextUnsentIssueAsync(int rejected, CancellationToken cancellationToken)
     {
         var query = _reportedIssues.GetAll(i => !i.ReportSent && i.ExternalId == null && !i.Closed);
 
@@ -83,12 +86,11 @@ public class UnsentIssueRetryJob : IBackgroundJob
             query = query.Where(i => i.Created >= cutoff);
         }
 
-        query = query.OrderBy(i => i.Created);
-
-        if (_options.UnsentIssueRetryChunkingValue > 0)
-            query = query.Take(_options.UnsentIssueRetryChunkingValue);
-
-        return await query.ToListAsync(cancellationToken);
+        return await query
+            .OrderBy(i => i.Created)
+            .ThenBy(i => i.Id)
+            .Skip(rejected)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     // Takes no cancellation token: the GitHub issue exists by now, and losing its number would send it again.

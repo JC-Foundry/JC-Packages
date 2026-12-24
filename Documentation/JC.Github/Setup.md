@@ -321,7 +321,7 @@ builder.Services.ConfigureGithubBackgroundJobs(options =>
 |----------|------|---------|-------------|
 | `EnableUnsentIssueRetryJob` | `bool` | `true` | Whether the job does anything when it runs |
 | `UnsentIssueRetryMaxAgeDays` | `ushort` | `7` | Reports older than this many days are no longer retried. `0` means no limit, so the first run sends every open unsent report |
-| `UnsentIssueRetryChunkingValue` | `ushort` | `50` | Maximum number of reports attempted per run. `0` means no limit |
+| `UnsentIssueRetryChunkingValue` | `ushort` | `50` | Maximum number of reports sent per run. Reports GitHub rejects do not count. `0` means no limit |
 
 ## 3. Apply migrations
 
