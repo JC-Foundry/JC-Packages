@@ -77,7 +77,7 @@ If none are present, resolution falls back to `RemoteIpAddress`, and then to the
 
 **Only enable `TrustProxyHeaders` behind a trusted reverse proxy.** On a directly exposed application these headers are set by the caller, so an attacker can present any IP they choose. That matters more than it first appears: a spoofed IP defeats rate-limit partitioning, poisons audit trails, and can be used to frame another address for abuse.
 
-Where the application sits behind a proxy, ASP.NET Core's own `UseForwardedHeaders()` with a configured trusted-proxy list is the stricter option, because it validates the hop chain rather than trusting the first header it finds. `TrustProxyHeaders` exists for setups where that is impractical.
+Where the application sits behind a proxy, [`UseProxyHeaders`](Security-Setup.md#useproxyheaders--running-behind-a-reverse-proxy) is the stricter option, because it only uses headers sent by a proxy you have named. `TrustProxyHeaders` exists for setups where that is impractical. Do not use both: `TrustProxyHeaders` reads the raw headers first, which bypasses the check.
 
 ## Geo-location
 

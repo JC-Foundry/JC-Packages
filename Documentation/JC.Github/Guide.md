@@ -44,9 +44,19 @@ public class FeedbackController(BugReportService bugReportService, IUserInfo use
 }
 ```
 
-`RecordIssue` always persists the issue locally, then attempts to create a GitHub issue. The GitHub issue title is automatically set to `"New Bug"` or `"New Suggestion"` based on the `issueType`, with the `description` as the body.
+`RecordIssue` attempts to create a GitHub issue, then persists the issue locally whether or not that succeeded. The GitHub issue title is automatically set to `"New Bug"` or `"New Suggestion"` based on the `issueType`, with the `description` as the body.
 
 **Nuance:** GitHub API failures are graceful — the error is logged but not thrown. Check `issue.ReportSent` to determine whether the GitHub sync succeeded. If it failed, `ExternalId` will be `null`.
+
+### Retrying unsent reports
+
+Register `UnsentIssueRetryJob` to send failed reports later. See [Setup](Setup.md#retrying-unsent-reports). Each run takes open reports with `ReportSent == false`, oldest first, and sets `ReportSent` and `ExternalId` on those it sends. The GitHub issue is the same as a first attempt would have created, dated when it was sent.
+
+- **Closed reports are skipped**, so closing an unsent report locally stops it being retried.
+- **If GitHub cannot be reached or refuses access**, the run stops and the rest wait for the next one.
+- **If GitHub rejects one report's content**, that report is skipped and the run continues. It is tried again each run until it passes the maximum age.
+
+**Nuance:** If GitHub creates an issue but its response never arrives, the report still counts as unsent and a retry creates a second GitHub issue.
 
 ### ReportedIssue properties
 
@@ -68,7 +78,7 @@ issue.ClientMetadata; // clientMetadata parameter, or null if not provided
 issue.Image;          // byte[] — not populated by RecordIssue (always null)
 ```
 
-**Nuance:** `creatorId` and `creatorName` are stored locally only — they are not sent to GitHub. The GitHub issue is created under the identity of the personal access token configured in `Github:ApiKey`.
+**Nuance:** `creatorId` and `creatorName` are stored locally only — they are not sent to GitHub. The GitHub issue is created under the identity of the configured GitHub App, or of the owner of the personal access token in `Github:ApiKey`.
 
 **Nuance:** The optional `clientMetadata` parameter is also stored locally only (on `ReportedIssue.ClientMetadata`) and is not sent to GitHub. It is intended for the serialised request metadata produced by JC.Web's `RequestMetadata.ToLogEntry()` — for example, the JSON submitted by the `<bug-reporter>` tag helper — so you can correlate a report with the client environment it came from.
 
@@ -258,6 +268,8 @@ comment.UpdatedAt; // Updated to the edit timestamp
 
 Both issue and comment webhook handlers catch `DbUpdateException` silently. This handles the case where GitHub delivers the same webhook twice (at-least-once delivery). The unique indexes on `ExternalId` and `CommentId` prevent duplicate records, and the duplicate attempt is logged at debug level without throwing.
 
+A webhook can also arrive before the application has saved the report that created the issue. `RecordIssue` and `UnsentIssueRetryJob` then delete the webhook's record and keep the original, which has the reporter's details. The repository still logs an error for the first save, followed by an information entry saying it was resolved.
+
 ## GitHelper
 
 ### Direct GitHub API access
@@ -289,4 +301,6 @@ public class CustomGithubService(GitHelper gitHelper)
 
 **Nuance:** Unlike `BugReportService`, `GitHelper.RecordIssue` does not catch exceptions. If the GitHub API call fails, the exception propagates to the caller. Use `BugReportService` when you want graceful failure handling with local persistence, and `GitHelper` when you want direct API access with full control over error handling.
 
-**Nuance:** `GitHelper` sends requests with `Authorization: Bearer {apiKey}`, the `X-GitHub-Api-Version` from `GithubOptions.GithubApiVersion`, and the `User-Agent` from `GithubOptions.GitHelperUserAgent`. GitHub requires a User-Agent header on all requests.
+**Nuance:** `GitHelper` sends requests with `Authorization: Bearer {token}`, the `X-GitHub-Api-Version` from `GithubOptions.GithubApiVersion`, and the `User-Agent` from `GithubOptions.GitHelperUserAgent`. GitHub requires a User-Agent header on all requests.
+
+**Nuance:** With a [GitHub App](Setup.md#github-app-authentication), the token is an installation token. `GitHelper` requests one on the first call, reuses it, and replaces it on the next call once it is within five minutes of expiring. If GitHub rejects a token with `401`, a new one is requested and the call is retried once. A failure to get a token propagates like any other failure.

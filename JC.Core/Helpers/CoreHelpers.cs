@@ -14,7 +14,7 @@ public static class CoreHelpers
     public const string PackageVersionPrefix = "v";
     
     /// <summary>The current version for JC Packages</summary>
-    public const string PackageVersion = "8.1.0";
+    public const string PackageVersion = "8.2.0";
 
     /// <summary>
     /// Generates a display string for a package, combining an optional introductory text,

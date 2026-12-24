@@ -6,6 +6,7 @@ using JC.Web.Security.Middleware;
 using JC.Web.Security.Models;
 using JC.Web.Security.Services;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -32,7 +33,46 @@ public static class ApplicationBuilderExtensions
 
         return app;
     }
-    
+
+
+    #region Hosting
+
+    /// <summary>
+    /// Applies the client address and scheme a reverse proxy reports, so the application sees the visitor's address
+    /// and whether they used HTTPS. Only headers from a trusted proxy are used: loopback, and any network given.
+    /// Call it before all other middleware.
+    /// </summary>
+    /// <param name="app">The application builder.</param>
+    /// <param name="trustedNetworks">Networks the proxy connects from, in CIDR form, such as <c>172.18.0.0/16</c>.</param>
+    /// <returns>The application builder for chaining.</returns>
+    /// <exception cref="FormatException">Thrown if a network is not valid CIDR.</exception>
+    public static IApplicationBuilder UseProxyHeaders(this IApplicationBuilder app, params string[] trustedNetworks)
+    {
+        // The host is not forwarded: trusting it would let a caller choose the host the application sees.
+        var options = new ForwardedHeadersOptions
+        {
+            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+        };
+
+        foreach (var network in trustedNetworks)
+            options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+
+        return app.UseForwardedHeaders(options);
+    }
+
+    /// <summary>
+    /// Serves the application's health checks: 200 when healthy, 503 when not, with only the status as the body.
+    /// Requires <c>AddHealthChecks</c>, which the database packages call when <c>addHealthCheck</c> is <c>true</c>.
+    /// Call it before error handling, the bot filter and authentication, so that probes are not blocked or redirected.
+    /// </summary>
+    /// <param name="app">The application builder.</param>
+    /// <param name="path">The path to serve. Defaults to <c>/health</c>.</param>
+    /// <returns>The application builder for chaining.</returns>
+    public static IApplicationBuilder UseHealthEndpoint(this IApplicationBuilder app, string path = "/health")
+        => app.UseHealthChecks(path);
+
+    #endregion
+
 
     #region Security
 

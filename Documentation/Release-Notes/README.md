@@ -25,6 +25,7 @@ See minor and patch releases below.
 
 | Version                  | Date             | Summary |
 |--------------------------|------------------|---------|
+| [8.2.0](Minor/v8.2.0.md) | 24 December 2026 | GitHub App authentication and a retry job for unsent reports in JC.Github; `UseProxyHeaders` and `UseHealthEndpoint` in JC.Web; role filter for the Hangfire dashboard; `Microsoft.Data.SqlClient` moves to 8.0.0 |
 | [8.1.0](Minor/v8.1.0.md) | 22 December 2026 | `CoreHelpers.ConfigureCulture` sets an application's culture; `AddDockerSecrets` in JC.Web reads Docker secrets into configuration; sitemap, canonical and image URLs fixed on Linux; duplicate `type` removed from JSON-LD |
 
 ### v7.x.x

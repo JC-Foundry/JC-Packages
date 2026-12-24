@@ -185,7 +185,7 @@ builder.Services.AddRateLimiting();
 app.UseRateLimiting();
 ```
 
-See [JC.Web documentation](Documentation/JC.Web/) for Docker secrets, security headers, cookie management, client profiling, rate limiting, bug reporter, and UI helpers.
+See [JC.Web documentation](Documentation/JC.Web/) for Docker secrets, reverse proxy headers, a health endpoint, security headers, cookie management, client profiling, rate limiting, bug reporter, and UI helpers.
 
 ### JC.Communication
 
@@ -407,7 +407,7 @@ Email configuration is required when using `AddEmail`. The keys shown above are 
 }
 ```
 
-`ApiKey` is always required. `Secret` is required when webhooks are enabled (the default). All other settings (API URL, repo owner, repo name, etc.) are configured via `GithubOptions` in the `AddGithub` callback.
+`ApiKey` is a personal access token. To authenticate as a GitHub App instead, set `AppId`, `InstallationId` and `PrivateKey`; see [GitHub App authentication](Documentation/JC.Github/Setup.md#github-app-authentication). `Secret` is required when webhooks are enabled (the default). All other settings (API URL, repo owner, repo name, etc.) are configured via `GithubOptions` in the `AddGithub` callback.
 
 ### File Storage (JC.FileStorage)
 

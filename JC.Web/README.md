@@ -44,6 +44,10 @@ builder.Services.AddSeo(builder.Configuration);
 ```csharp
 var app = builder.Build();
 
+// Opt-in, and first: trust a reverse proxy's headers, and serve /health
+app.UseProxyHeaders();
+app.UseHealthEndpoint();
+
 // SEO must precede the bot filter, which UseWebDefaults registers
 app.UseSeo();
 
@@ -199,9 +203,11 @@ Under either Tailwind framework, import the shipped safelist — Tailwind cannot
 | Rate limiting | **Not** included — opt in with `AddRateLimiting` |
 | SEO | **Not** included — opt in with `AddSeo` |
 | Docker secrets | **Not** included — opt in with `AddDockerSecrets` |
+| Reverse proxy headers | **Not** included — opt in with `UseProxyHeaders` |
+| Health endpoint | **Not** included — opt in with `UseHealthEndpoint` |
 | UI framework / icon set | Bootstrap / Bootstrap Icons |
 | Rate limiting strategy | Sliding window, 100 requests per minute, partitioned by client IP |
-| Proxy header trust | Off |
+| `TrustProxyHeaders` | Off |
 | Sitemap / robots paths | `/sitemap.xml`, `/robots.txt` |
 
 ## Documentation
