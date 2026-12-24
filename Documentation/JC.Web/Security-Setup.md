@@ -36,6 +36,10 @@ builder.Services.AddWebDefaults(builder.Configuration);
 ```csharp
 var app = builder.Build();
 
+// Opt-in — first in the pipeline. See section 2 for the networks to trust
+app.UseProxyHeaders();
+app.UseHealthEndpoint();
+
 // Matches AddSecurityDefaults
 app.UseSecurityHeaders();
 
@@ -164,6 +168,58 @@ secrets:
 **Order matters twice.** Call it straight after `CreateBuilder`, since a value read earlier will not include the secrets. Sources added later win, so secrets override `appsettings.json`, environment variables and command-line arguments.
 
 Secrets are read once at start-up. Restart the application to pick up a changed one.
+
+### UseProxyHeaders — running behind a reverse proxy
+
+Behind a proxy or tunnel, every request appears to come from the proxy, and over plain HTTP if the proxy handles HTTPS. `UseProxyHeaders` corrects both from the `X-Forwarded-For` and `X-Forwarded-Proto` headers. Without it, cookies can lose their `Secure` flag, generated URLs can start with `http`, and all visitors share one address.
+
+```csharp
+var app = builder.Build();
+
+app.UseProxyHeaders();                  // the proxy connects over loopback
+app.UseProxyHeaders("172.18.0.0/16");   // or: the application runs in a container
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `trustedNetworks` | `params string[]` | None | Networks the proxy connects from, in CIDR form. Loopback is always trusted. An invalid value throws `FormatException` at start-up |
+
+Call it before all other middleware, since the rest reads what it corrects. It is not part of `UseWebDefaults`.
+
+**In a container, name the network.** Even a proxy on the same machine does not connect over loopback: with a published port, requests normally arrive from the Docker network's gateway. Headers from an untrusted address are ignored without an error. Find the network with `docker network inspect`, and give it a fixed subnet in Compose so it does not change.
+
+**Trust only networks that callers cannot connect from directly.** A caller on a trusted network can claim any address.
+
+**The host is never forwarded**, so configure the proxy to pass the original `Host` header. One proxy is assumed. For a chain of several, call ASP.NET Core's `UseForwardedHeaders` with a suitable `ForwardLimit`.
+
+Leave `ClientIpOptions.TrustProxyHeaders` at `false` when using this. That option reads the raw headers without checking who sent them. See [Client IP resolution](ClientProfiling-Guide.md#client-ip-resolution).
+
+### UseHealthEndpoint — health checks
+
+Serves the registered health checks at a path that a deployment script or monitor can call.
+
+```csharp
+builder.Services.AddMySqlDatabase<AppDbContext>(builder.Configuration,
+    migrationsAssembly: "YourApp", addHealthCheck: true);
+
+var app = builder.Build();
+app.UseHealthEndpoint();   // GET /health
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `path` | `string` | `"/health"` | The path to serve |
+
+| Response | Meaning |
+|----------|---------|
+| `200` `Healthy` or `Degraded` | The application can serve requests |
+| `503` `Unhealthy` | A check failed |
+
+It throws at start-up if no health checks are registered. Pass `addHealthCheck: true` to the database registration, or call `builder.Services.AddHealthChecks()` for an endpoint that only shows the application is running.
+
+Call it at the start of the pipeline, after `UseProxyHeaders`. The bot filter blocks many probes, and authentication redirects them.
+
+**The endpoint is public and not rate limited**, and each call runs the checks. The body carries no details, but block the path at the proxy if only internal probes need it.
 
 ### AddWebDefaults — combined registration
 
@@ -387,7 +443,7 @@ Overloads taking pre-built `CookieProfile` instances exist for all three. Duplic
 app.UseSecurityHeaders();
 ```
 
-`UseSecurityHeaders` is the only middleware in this area — cookie services are called directly rather than sitting in the pipeline. Register it first, so headers reach responses produced by middleware that short-circuits later on.
+Cookie services are called directly rather than sitting in the pipeline. Register `UseSecurityHeaders` before everything except `UseProxyHeaders` and `UseHealthEndpoint`, so headers reach responses produced by middleware that short-circuits later on.
 
 ## 3. Verify
 

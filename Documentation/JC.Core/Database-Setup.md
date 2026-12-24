@@ -150,9 +150,14 @@ builder.Services.AddMySqlDatabase<AppDbContext>(
     addHealthCheck: true
 );
 
-// Map the health check endpoint (standard ASP.NET Core)
+// With JC.Web, first in the pipeline
+app.UseHealthEndpoint();
+
+// Or standard ASP.NET Core
 app.MapHealthChecks("/health");
 ```
+
+`UseHealthEndpoint` answers before the bot filter and authentication, which can otherwise block or redirect a probe. See [JC.Web](../JC.Web/Security-Setup.md#usehealthendpoint--health-checks).
 
 The health check name is `"mysql"` for JC.MySql or `"sqlserver"` for JC.SqlServer.
 

@@ -179,7 +179,7 @@ Creates a new `ReportedIssue` entity with `Created` set to `DateTime.UtcNow`, `R
 
 If the GitHub API call succeeds, `ReportSent` is set to `true` and `ExternalId` is populated with the returned issue number. If it fails, the exception is logged but not thrown — `ReportSent` remains `false` and `ExternalId` remains `null`.
 
-The entity is always persisted to the database via the `ReportedIssue` repository's `AddAsync` regardless of GitHub sync outcome.
+The entity is always persisted to the database via the `ReportedIssue` repository's `AddAsync` regardless of GitHub sync outcome. If a webhook has already recorded the new GitHub issue, that record is deleted and this one is kept, taking its `Closed` value.
 
 ---
 
@@ -197,6 +197,26 @@ Keeps a local issue and its GitHub counterpart in sync. Returns `false` immediat
 Otherwise, attempts to patch the GitHub issue body via `GitHelper.UpdateIssueBody` using the configured owner and repo. If the GitHub call succeeds the method returns `true`; if it throws, the exception is logged but not rethrown and the method returns `false`.
 
 In both the success and GitHub-failure cases the local record's `Description` is updated to `newBody` and persisted via the `ReportedIssue` repository's `UpdateAsync` — the return value reflects only whether the GitHub sync succeeded.
+
+---
+
+## UnsentIssueRetryJob
+
+**Namespace:** `JC.Github.Services`
+
+Background job that sends reports to GitHub that could not be sent when they were recorded. Implements `IBackgroundJob`, and uses the default context, as `BugReportService` does. See [Setup](Setup.md#retrying-unsent-reports) for registration and options.
+
+### Methods
+
+#### ExecuteAsync(CancellationToken cancellationToken = default)
+
+**Returns:** `Task`
+
+Does nothing if `EnableUnsentIssueRetryJob` is `false`. Otherwise selects reports where `ReportSent` and `Closed` are `false` and `ExternalId` is `null`, created within `UnsentIssueRetryMaxAgeDays`, oldest first, until `UnsentIssueRetryChunkingValue` have been sent. Each is created on GitHub, then saved with `ReportSent = true` and its `ExternalId`.
+
+A `422` response is logged and the run moves on to the next report, without counting it towards the limit. Any other GitHub failure is logged and ends the run without throwing. Database failures propagate.
+
+If a webhook has already recorded the new GitHub issue, that record is deleted and the original report is kept, taking its `Closed` value.
 
 ---
 
@@ -233,20 +253,26 @@ All other event types are logged at debug level and ignored.
 
 **Namespace:** `JC.Github.Helpers`
 
-Low-level HTTP client for the GitHub API. Configured as a singleton with authentication headers set at construction time. Inject via `GitHelper`.
+Low-level HTTP client for the GitHub API. Registered as a singleton that authenticates as a GitHub App or with a personal access token, depending on [configuration](Setup.md#github-app-authentication). Inject via `GitHelper`.
 
 ### Constructor
 
 #### GitHelper(GithubOptions options, string apiKey)
+
+> **Obsolete.** Using this constructor gives a compiler warning. Authenticate as a [GitHub App](Setup.md#github-app-authentication) instead.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `options` | `GithubOptions` | — | Options providing the API URL (`GithubApiUrl`), API version (`GithubApiVersion`), and user agent (`GitHelperUserAgent`). |
 | `apiKey` | `string` | — | The personal access token used for `Authorization: Bearer` authentication. |
 
+Creates a client that uses a personal access token. `AddGithub` constructs the GitHub App form itself; it has no public constructor.
+
 Creates a `FlurlClient` configured with `Authorization`, `X-GitHub-Api-Version` (from `options.GithubApiVersion`), and `User-Agent` (from `options.GitHelperUserAgent`) headers applied to all requests.
 
 ### Methods
+
+With a GitHub App, both methods obtain an installation token first if none is cached, and retry once with a new token if GitHub responds `401`.
 
 #### RecordIssue(string owner, string repo, string title, string desc)
 

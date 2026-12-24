@@ -19,7 +19,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 - .NET 10.0 SDK or later, and an ASP.NET Core project
 - **JC.Core**, registered with `AddCore<AppDbContext>()`
 - A `DbContext` implementing `IGithubDbContext`
-- A GitHub personal access token with permission to create issues in the target repository
+- A GitHub App or personal access token with permission to write issues in the target repository
 - For webhooks: a webhook configured in the repository, with a secret
 
 ## Quick start
@@ -66,7 +66,19 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 }
 ```
 
-`ApiKey` is always required. `Secret` is required whenever webhooks are enabled, which is the default — both are validated at registration, so a missing value fails at start-up.
+Or authenticate as a GitHub App, which needs no personal account and renews its own tokens:
+
+```json
+{
+  "Github": {
+    "AppId": "123456",
+    "InstallationId": "12345678",
+    "PrivateKey": "-----BEGIN RSA PRIVATE KEY-----..."
+  }
+}
+```
+
+One method or the other is required, and the App is used when both are present. Personal access tokens are deprecated, but still work. `Secret` is required whenever webhooks are enabled, which is the default. Missing values fail at start-up. See [GitHub App authentication](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Github/Setup.md#github-app-authentication).
 
 ## Feature areas
 
@@ -80,7 +92,9 @@ public class FeedbackService(BugReportService reports)
 }
 ```
 
-The local `ReportedIssue` is persisted first, then the GitHub issue is created. If GitHub is unreachable the exception is logged rather than thrown, the local record is still saved, and `ReportSent` stays `false` — so an outage costs you the sync, not the report.
+The GitHub issue is created first, then the local `ReportedIssue` is persisted either way. If GitHub is unreachable the exception is logged rather than thrown, the local record is still saved, and `ReportSent` stays `false` — so an outage costs you the sync, not the report.
+
+Register `UnsentIssueRetryJob` with [JC.BackgroundJobs](https://github.com/JC-Foundry/JC-Packages/tree/master/JC.BackgroundJobs) to send those reports later. See [Retrying unsent reports](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Github/Setup.md#retrying-unsent-reports).
 
 `IssueType` decides the GitHub issue title: `Bug` or `Suggestion`.
 
@@ -102,7 +116,7 @@ await reports.UpdateIssueBody(issue, revisedText);
 
 ### Direct API access
 
-`GitHelper` wraps the GitHub REST API with the configured token, API version and user agent, and a 30-second timeout. Inject it for calls the package does not model.
+`GitHelper` creates and updates issues with the configured authentication, API version and user agent, and a 30-second timeout. Inject it to work with other repositories, or to handle failures yourself.
 
 ## Defaults
 

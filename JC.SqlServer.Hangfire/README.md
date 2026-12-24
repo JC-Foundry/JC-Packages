@@ -88,8 +88,13 @@ configureSqlStorage: storage => storage.PrepareSchemaIfNecessary = false
 Hangfire's dashboard is not registered here. Add it yourself, and gate it — it exposes job data and the ability to trigger work:
 
 ```csharp
-app.UseHangfireDashboard("/hangfire");
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = [new DashboardRoleAuthorisationFilter("Admin", "SystemAdmin")]
+});
 ```
+
+`DashboardRoleAuthorisationFilter` allows signed-in users who hold any of the given roles. Add the dashboard after authentication in the pipeline.
 
 For an application with no user accounts of its own, network-level restriction is a legitimate answer; see the [admin considerations](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Admin-Considerations.md) note.
 

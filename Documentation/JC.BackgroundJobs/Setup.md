@@ -342,7 +342,7 @@ var app = builder.Build();
 app.UseHangfireDashboard("/hangfire", new DashboardOptions
 {
     DashboardTitle = "My App — Background Jobs",
-    Authorization = [new MyDashboardAuthFilter()]
+    Authorization = [new DashboardRoleAuthorisationFilter("Admin")]
 });
 ```
 
@@ -354,7 +354,11 @@ app.UseHangfireDashboard("/hangfire", new DashboardOptions
 | `IsReadOnlyFunc` | `Func<DashboardContext, bool>` | `_ => false` | When `true`, hides action buttons (retry, delete, trigger) |
 | `StatsPollingInterval` | `int` | `2000` | Polling interval in milliseconds for real-time statistics |
 
-**Important:** By default, the dashboard only allows local requests. In production, you must provide an `IDashboardAuthorizationFilter` implementation that verifies the user is authorised to view the dashboard:
+**Important:** By default, the dashboard only allows local requests. In production, you must provide a filter that verifies the user is authorised to view the dashboard.
+
+`DashboardRoleAuthorisationFilter`, in JC.SqlServer.Hangfire, allows signed-in users who hold any of the roles it is given. It throws if given none. Add the dashboard after authentication in the pipeline, or every user appears signed out.
+
+For any other rule, or without that package, implement `IDashboardAuthorizationFilter`:
 
 ```csharp
 public class MyDashboardAuthFilter : IDashboardAuthorizationFilter

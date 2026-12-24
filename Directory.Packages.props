@@ -5,12 +5,12 @@
   <!-- A PackageVersion only sets the version; a project still needs its own PackageReference. -->
   <!-- Internal packages: used only when UseLocalProjectReferences is false -->
   <ItemGroup>
-    <PackageVersion Include="JC.Core" Version="8.1.0" />
-    <PackageVersion Include="JC.Communication" Version="8.1.0" />
-    <PackageVersion Include="JC.FileStorage" Version="8.1.0" />
-    <PackageVersion Include="JC.Identity.Shared" Version="8.1.0" />
-    <PackageVersion Include="JC.Identity.Shared.Web" Version="8.1.0" />
-    <PackageVersion Include="JC.Web" Version="8.1.0" />
+    <PackageVersion Include="JC.Core" Version="8.2.0" />
+    <PackageVersion Include="JC.Communication" Version="8.2.0" />
+    <PackageVersion Include="JC.FileStorage" Version="8.2.0" />
+    <PackageVersion Include="JC.Identity.Shared" Version="8.2.0" />
+    <PackageVersion Include="JC.Identity.Shared.Web" Version="8.2.0" />
+    <PackageVersion Include="JC.Web" Version="8.2.0" />
     <PackageVersion Include="CAP.SSO" Version="2.0.1" />
   </ItemGroup>
   <!-- Third-party: one version for both targets -->
