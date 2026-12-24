@@ -17,6 +17,7 @@ public class GitHelper
     /// <summary>Creates a client that authenticates with a personal access token.</summary>
     /// <param name="options">Options providing API URL, version, and user agent.</param>
     /// <param name="apiKey">The GitHub API key (personal access token) used for authentication.</param>
+    [Obsolete("Personal access tokens are deprecated. Authenticate as a GitHub App by setting Github:AppId, Github:InstallationId and Github:PrivateKey, and register with AddGithub.", error: false)]
     public GitHelper(GithubOptions options, string apiKey)
     {
         _client = CreateClient(options).WithHeader("Authorization", "Bearer " + apiKey);

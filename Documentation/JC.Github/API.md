@@ -259,6 +259,8 @@ Low-level HTTP client for the GitHub API. Registered as a singleton that authent
 
 #### GitHelper(GithubOptions options, string apiKey)
 
+> **Obsolete.** Using this constructor gives a compiler warning. Authenticate as a [GitHub App](Setup.md#github-app-authentication) instead.
+
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `options` | `GithubOptions` | — | Options providing the API URL (`GithubApiUrl`), API version (`GithubApiVersion`), and user agent (`GitHelperUserAgent`). |

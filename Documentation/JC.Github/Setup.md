@@ -147,7 +147,7 @@ builder.Services.AddGithub<AppDbContext>(builder.Configuration, options =>
 | `Github:AppId` | For a GitHub App | The App ID or client ID of the GitHub App |
 | `Github:InstallationId` | For a GitHub App | The ID of the App's installation on your account or organisation |
 | `Github:PrivateKey` | For a GitHub App | The App's private key, in PEM format |
-| `Github:ApiKey` | Without a GitHub App | Personal access token. Ignored when the three App settings are present |
+| `Github:ApiKey` | Without a GitHub App | Personal access token. Deprecated, but still works. Ignored when the three App settings are present |
 | `Github:Secret` | When `EnableWebhooks = true` | HMAC-SHA256 secret — must match the secret configured in your GitHub repository's webhook settings |
 
 ### GitHub App authentication

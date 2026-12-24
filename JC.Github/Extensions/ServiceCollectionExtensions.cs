@@ -107,7 +107,9 @@ public static class ServiceCollectionExtensions
         {
             var apiKey = configuration[apiKeyKey] ?? throw new InvalidOperationException(
                 $"GitHub authentication is not configured. Set '{string.Join("', '", appKeys)}' for a GitHub App, or '{apiKeyKey}' for a personal access token.");
+#pragma warning disable CS0618 // Still supported for applications that have not moved to a GitHub App.
             return options => new GitHelper(options, apiKey);
+#pragma warning restore CS0618
         }
 
         if (missing.Count > 0)

@@ -78,7 +78,7 @@ Or authenticate as a GitHub App, which needs no personal account and renews its 
 }
 ```
 
-One method or the other is required, and the App is used when both are present. `Secret` is required whenever webhooks are enabled, which is the default. Missing values fail at start-up. See [GitHub App authentication](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Github/Setup.md#github-app-authentication).
+One method or the other is required, and the App is used when both are present. Personal access tokens are deprecated, but still work. `Secret` is required whenever webhooks are enabled, which is the default. Missing values fail at start-up. See [GitHub App authentication](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Github/Setup.md#github-app-authentication).
 
 ## Feature areas
 
