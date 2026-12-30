@@ -16,11 +16,11 @@ public static partial class ProjectSelector
     {
         var path = Path.GetFullPath(Path.Combine(root, solution ?? project ?? Find(root)));
         if (!File.Exists(path))
-            throw new DocsException($"{solution ?? project} does not exist.");
+            throw new ToolException($"{solution ?? project} does not exist.");
 
         var isProject = Path.GetExtension(path).Equals(".csproj", StringComparison.OrdinalIgnoreCase);
         if (isProject ? solution is not null : project is not null)
-            throw new DocsException($"{solution ?? project} is not a {(solution is null ? "C# project" : "solution")}.");
+            throw new ToolException($"{solution ?? project} is not a {(solution is null ? "C# project" : "solution")}.");
 
         var projects = isProject ? [path] : ReadSolution(path);
         return new Selection(Path.GetRelativePath(root, path).Replace('\\', '/'), projects);
@@ -32,14 +32,14 @@ public static partial class ProjectSelector
             .Where(f => Path.GetExtension(f).ToLowerInvariant() is ".sln" or ".slnx")
             .ToList();
         if (solutions.Count > 1)
-            throw new DocsException("This folder contains more than one solution. Choose one with --solution <path>.");
+            throw new ToolException("This folder contains more than one solution. Choose one with --solution <path>.");
         if (solutions.Count == 1)
             return solutions[0];
 
         var projects = Directory.GetFiles(root, "*.csproj");
         return projects.Length == 1
             ? projects[0]
-            : throw new DocsException(
+            : throw new ToolException(
                 "Run this from a folder containing one solution or project, or choose one with --solution <path> or --project <path>.");
     }
 
@@ -53,6 +53,6 @@ public static partial class ProjectSelector
 
         return projects.Count > 0
             ? projects
-            : throw new DocsException($"{Path.GetFileName(solution)} contains no C# projects.");
+            : throw new ToolException($"{Path.GetFileName(solution)} contains no C# projects.");
     }
 }

@@ -53,7 +53,7 @@ public class DocsCommand(string root, TextWriter output, TextWriter error)
                 _ => Clean(service)
             };
         }
-        catch (Exception ex) when (ex is DocsException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is ToolException or IOException or UnauthorizedAccessException)
         {
             error.WriteLine(ex.Message);
             return Failure;

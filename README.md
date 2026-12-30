@@ -24,7 +24,7 @@ A suite of .NET 10 and .NET 11 NuGet packages providing shared infrastructure fo
 | **JC.FileStorage.Web** | ASP.NET Core integration for JC.FileStorage — `IFormFile` handling, MIME type inference, an upload constraints tag helper, and an `IApplicationBuilder` overload of `AddFolders` | [Documentation](Documentation/JC.FileStorage/) |
 | **JC.Content** | Content processing — profanity moderation with evasion-aware matching and confidence scoring, diffing by line/word/character, conversion between plain text, Markdown and HTML, HTML sanitisation, and Unicode normalisation. No database, no ASP.NET Core dependency and no configuration | [Documentation](Documentation/JC.Content/) |
 | **JC.SqlServer.Hangfire** | Hangfire SQL Server storage registration for JC-Packages applications | — |
-| **JC.CLI** | Optional .NET tool that copies the guides for an application's restored package versions into its repository, for Claude and developers | [README](JC.CLI/README.md) |
+| **JC.CLI** | Optional .NET tool that updates an application's JC packages, and copies the guides for an application's restored package versions into its repository, for Claude and developers | [README](JC.CLI/README.md) |
 
 ## Prerequisites
 
