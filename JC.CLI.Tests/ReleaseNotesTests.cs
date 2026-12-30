@@ -43,6 +43,16 @@ public partial class ReleaseNotesTests
         Assert.Equal(Versions["JC.Core"].ToString(), PackageVersionPattern().Match(source).Groups["version"].Value);
     }
 
+    [Fact]
+    public void Suite_packages_share_a_major_and_minor_version()
+    {
+        var core = Versions["JC.Core"];
+
+        AssertNone(Suite
+            .Where(p => (p.Value.Major, p.Value.Minor) != (core.Major, core.Minor))
+            .Select(p => $"{p.Key} is {p.Value}, but JC.Core is {core}."));
+    }
+
     private static void AssertNone(IEnumerable<string?> problems)
     {
         var found = problems.OfType<string>().Distinct().ToList();
