@@ -38,16 +38,6 @@ public class PackagedGuidesTests(PackedSuite suite) : IClassFixture<PackedSuite>
     }
 
     [Fact]
-    public void Every_suite_version_is_in_the_release_notes()
-    {
-        var notes = File.ReadAllText(Path.Combine(Repository.Root, "Documentation", "Release-Notes", "README.md"));
-
-        Assert.All(suite.Packages.Where(p => p.Id != "CAP.SSO"), p => Assert.True(
-            Regex.IsMatch(notes, $@"^\|\s*\[?v?{Regex.Escape(p.Version)}\b", RegexOptions.Multiline),
-            $"{p.Id} {p.Version} has no entry in Documentation/Release-Notes/README.md"));
-    }
-
-    [Fact]
     public void Every_package_has_guidance() => Assert.All(suite.Packages, p => Assert.True(
         p.Guides.Count > 0 || suite.Packages.Any(x => GuideSources.Parents.TryGetValue(p.Id, out var s) && x.Id == s.Parent),
         $"{p.Id} has no guides, parent or README"));

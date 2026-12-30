@@ -49,6 +49,8 @@ See minor and patch releases below.
 ## Patch releases
 **Note**: Patch releases carry no separate release notes document; only the summary listed below.
 
+**Global** means JC.Core and every package that depends on it. JC.SqlServer.Hangfire, CAP.SSO and JC.CLI are named when they are released too.
+
 ---
 
 ### Version 8
@@ -56,20 +58,20 @@ See minor and patch releases below.
 
 | Version | Packages | Date             | Summary |
 |---------|----------|------------------|---------|
-| 8.2.2   | Global   | 30 December 2026 | Every package includes the suite's release notes, so updating any one of them brings the latest. [JC.CLI](../../JC.CLI/README.md) 1.0.1 copies the newest into the application beside the guides. No code changes. |
-| 8.2.1   | Global   | 30 December 2026 | Packages include their own setup, guide and API documents, which the new optional [JC.CLI](../../JC.CLI/README.md) tool (1.0.0) copies into an application for the versions it has restored. JC.Communication.Web's documents move to their own folder, and its guide now correctly names JC.Content as the home of `ContentSanitiser`. JC.Content takes AngleSharp 1.11.4. No API changes. |
+| 8.2.2   | Global, JC.SqlServer.Hangfire, JC.CLI | 30 December 2026 | Every package includes the suite's release notes, so updating any one of them brings the latest. [JC.CLI](../../JC.CLI/README.md) 1.0.1 copies the newest into the application beside the guides. No code changes. |
+| 8.2.1   | Global, JC.SqlServer.Hangfire, JC.CLI | 30 December 2026 | Packages include their own setup, guide and API documents, which the new optional [JC.CLI](../../JC.CLI/README.md) tool (1.0.0) copies into an application for the versions it has restored. JC.Communication.Web's documents move to their own folder, and its guide now correctly names JC.Content as the home of `ContentSanitiser`. JC.Content takes AngleSharp 1.11.4. No API changes. |
 
 #### v8.1.x
 
 | Version | Packages | Date             | Summary |
 |---------|----------|------------------|---------|
-| 8.1.1   | JC.CAP   | 22 December 2026 | Takes CAP.SSO 2.0.1. CAP.SSO, the contract package shared with CAP, now lives in this repository rather than CAP's own, and keeps its separate version. 2.0.1 has no code change; it moves to JC.Identity.Shared 8.1.0 and references a patched `Microsoft.Bcl.Cryptography` directly. |
+| 8.1.1   | JC.CAP, CAP.SSO | 22 December 2026 | Takes CAP.SSO 2.0.1. CAP.SSO, the contract package shared with CAP, now lives in this repository rather than CAP's own, and keeps its separate version. 2.0.1 has no code change; it moves to JC.Identity.Shared 8.1.0 and references a patched `Microsoft.Bcl.Cryptography` directly. |
 
 #### v8.0.x
 
 | Version | Packages | Date             | Summary |
 |---------|----------|------------------|---------|
-| 8.0.1   | Global   | 15 December 2026 | NuGet packages updated, including MailKit 5, HtmlSanitizer 11 and DiffPlex 1.9, with patched versions of `Newtonsoft.Json` and `Microsoft.Bcl.Cryptography` referenced directly. Fixes `ThreadActivityLoggingMode.ParticipantRemoved`, which shared its value with `All` and so logged every activity type; it is now `4` and `All` is `7`, so recompile, and update any configuration storing the number. Anything using `ContentSanitiserOptions.Configure` should be checked against HtmlSanitizer 11. Minor logging, exception and string comparison fixes. |
+| 8.0.1   | Global, JC.SqlServer.Hangfire | 15 December 2026 | NuGet packages updated, including MailKit 5, HtmlSanitizer 11 and DiffPlex 1.9, with patched versions of `Newtonsoft.Json` and `Microsoft.Bcl.Cryptography` referenced directly. Fixes `ThreadActivityLoggingMode.ParticipantRemoved`, which shared its value with `All` and so logged every activity type; it is now `4` and `All` is `7`, so recompile, and update any configuration storing the number. Anything using `ContentSanitiserOptions.Configure` should be checked against HtmlSanitizer 11. Minor logging, exception and string comparison fixes. |
 
 ---
 
