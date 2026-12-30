@@ -5,12 +5,12 @@
   <!-- A PackageVersion only sets the version; a project still needs its own PackageReference. -->
   <!-- Internal packages: used only when UseLocalProjectReferences is false -->
   <ItemGroup>
-    <PackageVersion Include="JC.Core" Version="8.2.0" />
-    <PackageVersion Include="JC.Communication" Version="8.2.0" />
-    <PackageVersion Include="JC.FileStorage" Version="8.2.0" />
-    <PackageVersion Include="JC.Identity.Shared" Version="8.2.0" />
-    <PackageVersion Include="JC.Identity.Shared.Web" Version="8.2.0" />
-    <PackageVersion Include="JC.Web" Version="8.2.0" />
+    <PackageVersion Include="JC.Core" Version="8.2.1" />
+    <PackageVersion Include="JC.Communication" Version="8.2.1" />
+    <PackageVersion Include="JC.FileStorage" Version="8.2.1" />
+    <PackageVersion Include="JC.Identity.Shared" Version="8.2.1" />
+    <PackageVersion Include="JC.Identity.Shared.Web" Version="8.2.1" />
+    <PackageVersion Include="JC.Web" Version="8.2.1" />
     <PackageVersion Include="CAP.SSO" Version="2.0.1" />
   </ItemGroup>
   <!-- Third-party: one version for both targets -->
@@ -29,12 +29,15 @@
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <PackageVersion Include="Microsoft.Identity.Client" Version="4.94.0" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="NuGet.ProjectModel" Version="8.0.1" />
     <PackageVersion Include="OpenIddict.Abstractions" Version="7.10.1" />
     <PackageVersion Include="OpenIddict.Client.AspNetCore" Version="7.10.1" />
     <PackageVersion Include="OpenIddict.Client.DataProtection" Version="7.10.1" />
     <PackageVersion Include="OpenIddict.Client.SystemNetHttp" Version="7.10.1" />
     <PackageVersion Include="QRCoder" Version="1.10.0" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     <PackageVersion Include="UAParser" Version="3.1.47" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
   <!-- Framework-aligned: versioned per target -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">

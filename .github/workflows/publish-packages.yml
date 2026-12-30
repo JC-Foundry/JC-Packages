@@ -80,6 +80,10 @@ jobs:
             10.0.x
             11.0.x
 
+      - name: Test
+        if: steps.plan.outputs.changed == 'true'
+        run: dotnet test --project JC.CLI.Tests/JC.CLI.Tests.csproj -c Release
+
       - name: Pack only selected projects
         if: steps.plan.outputs.changed == 'true'
         run: |

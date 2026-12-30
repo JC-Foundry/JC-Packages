@@ -24,7 +24,7 @@ All package versions below were read from nuget.org on 2026-12-04, not from memo
 3. Every package version lives in `Directory.Packages.props`, and every `VersionOverride` is removed (section 3.2).
 4. This is a .NET migration, not a dependency refresh. Third-party packages stay at their current versions unless the new targets need a newer one (section 4). Major bumps (MailKit 5, HtmlSanitizer 11, Microsoft.Data.SqlClient 8) are deferred.
 5. CAP.SSO, in the Admin-Portal repository, gets the same two targets and is released as **2.0.0** (section 7).
-6. Every package is released as **8.0.0**. Removing a target framework is breaking for any consumer still on net9, and under the [suite versioning policy](../README.md#versioning-strategy) a major bump in one package moves them all.
+6. Every package is released as **8.0.0**. Removing a target framework is breaking for any consumer still on net9, and under the [suite versioning policy](../../README.md#versioning-strategy) a major bump in one package moves them all.
 7. JC.SqlServer.Hangfire gets its `Microsoft.Data.SqlClient` reference back (section 6).
 8. Testing consuming applications against the new packages is out of scope. That happens separately, when each application upgrades. This work ends at the packages: they build and pack correctly for both targets.
 

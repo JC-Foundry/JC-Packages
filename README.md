@@ -17,13 +17,14 @@ A suite of .NET 10 and .NET 11 NuGet packages providing shared infrastructure fo
 | **JC.MySql** | MySQL database provider extensions using Microting.EntityFrameworkCore.MySql, the successor to Pomelo | [Database Setup](Documentation/JC.Core/Database-Setup.md) |
 | **JC.SqlServer** | SQL Server database provider extensions using Microsoft.EntityFrameworkCore.SqlServer | [Database Setup](Documentation/JC.Core/Database-Setup.md) |
 | **JC.Communication** | Email sending with multiple providers, in-app notifications with caching and logging, real-time messaging with threads/participants/read tracking, and database logging | [Documentation](Documentation/JC.Communication/) |
-| **JC.Communication.Web** | Razor tag helpers for JC.Communication — notification dropdown/badge/toasts, chat thread/list/input/participants, and contact form | [Documentation](Documentation/JC.Communication/) |
+| **JC.Communication.Web** | Razor tag helpers for JC.Communication — notification dropdown/badge/toasts, chat thread/list/input/participants, and contact form | [Documentation](Documentation/JC.Communication.Web/) |
 | **JC.Github** | GitHub integration for bug report and issue tracking services | [Documentation](Documentation/JC.Github/) |
 | **JC.BackgroundJobs** | Lightweight hosted-service background jobs and Hangfire recurring/ad-hoc job integration | [Documentation](Documentation/JC.BackgroundJobs/) |
 | **JC.FileStorage** | Tenant-scoped file storage on disk with database-backed records, audited deletion, per-folder size and type limits, single-level folder separation, and read-only static files served from a deploy-time directory | [Documentation](Documentation/JC.FileStorage/) |
 | **JC.FileStorage.Web** | ASP.NET Core integration for JC.FileStorage — `IFormFile` handling, MIME type inference, an upload constraints tag helper, and an `IApplicationBuilder` overload of `AddFolders` | [Documentation](Documentation/JC.FileStorage/) |
 | **JC.Content** | Content processing — profanity moderation with evasion-aware matching and confidence scoring, diffing by line/word/character, conversion between plain text, Markdown and HTML, HTML sanitisation, and Unicode normalisation. No database, no ASP.NET Core dependency and no configuration | [Documentation](Documentation/JC.Content/) |
 | **JC.SqlServer.Hangfire** | Hangfire SQL Server storage registration for JC-Packages applications | — |
+| **JC.CLI** | Optional .NET tool that copies the guides for an application's restored package versions into its repository, for Claude and developers | [README](JC.CLI/README.md) |
 
 ## Prerequisites
 
@@ -295,7 +296,7 @@ Adds Razor tag helpers for notifications, messaging and a contact form. Add `@ad
 <contact-form endpoint="/contact" />
 ```
 
-`AddCommunicationWeb` is required — every tag helper in the package takes constructor dependencies the container cannot supply otherwise, and omitting it fails when a page renders. Pass `UIFramework` and `IconFramework` to render for Tailwind or jc-tailwind-ui, and Font Awesome instead of Bootstrap Icons. See [JC.Communication.Web setup](Documentation/JC.Communication/Communication.Web-Setup.md).
+`AddCommunicationWeb` is required — every tag helper in the package takes constructor dependencies the container cannot supply otherwise, and omitting it fails when a page renders. Pass `UIFramework` and `IconFramework` to render for Tailwind or jc-tailwind-ui, and Font Awesome instead of Bootstrap Icons. See [JC.Communication.Web setup](Documentation/JC.Communication.Web/Setup.md).
 
 ### JC.FileStorage.Web
 
@@ -438,7 +439,7 @@ Required when using `AddHangfireSqlServer`. The connection string name defaults 
 
 ## Documentation
 
-Full documentation for each package is available in the [Documentation](Documentation/) directory:
+Full documentation for each package is available in the [Documentation](Documentation/) directory. Packages also include their own guides, which [JC.CLI](JC.CLI/README.md) can copy into an application:
 
 | Package | Setup | Full Guide | API Reference |
 |---------|-------|------------|---------------|
@@ -450,7 +451,7 @@ Full documentation for each package is available in the [Documentation](Document
 | JC.CAP | [Setup](Documentation/JC.CAP/Setup.md) | [Guide](Documentation/JC.CAP/Guide.md) | [API](Documentation/JC.CAP/API.md) |
 | JC.Tenancy | [Setup](Documentation/JC.Tenancy/Setup.md) | [Guide](Documentation/JC.Tenancy/Guide.md) | [API](Documentation/JC.Tenancy/API.md) |
 | JC.Communication | [Email Setup](Documentation/JC.Communication/Email-Setup.md) · [Notifications Setup](Documentation/JC.Communication/Notifications-Setup.md) · [Messaging Setup](Documentation/JC.Communication/Messaging-Setup.md) | [Email Guide](Documentation/JC.Communication/Email-Guide.md) · [Notifications Guide](Documentation/JC.Communication/Notifications-Guide.md) · [Messaging Guide](Documentation/JC.Communication/Messaging-Guide.md) | [Email API](Documentation/JC.Communication/Email-API.md) · [Notifications API](Documentation/JC.Communication/Notifications-API.md) · [Messaging API](Documentation/JC.Communication/Messaging-API.md) |
-| JC.Communication.Web | [Setup](Documentation/JC.Communication/Communication.Web-Setup.md) | [Guide](Documentation/JC.Communication/Communication.Web-Guide.md) | [API](Documentation/JC.Communication/Communication.Web-API.md) |
+| JC.Communication.Web | [Setup](Documentation/JC.Communication.Web/Setup.md) | [Guide](Documentation/JC.Communication.Web/Guide.md) | [API](Documentation/JC.Communication.Web/API.md) |
 | JC.Github | [Setup](Documentation/JC.Github/Setup.md) | [Guide](Documentation/JC.Github/Guide.md) | [API](Documentation/JC.Github/API.md) |
 | JC.BackgroundJobs | [Setup](Documentation/JC.BackgroundJobs/Setup.md) | [Guide](Documentation/JC.BackgroundJobs/Guide.md) | [API](Documentation/JC.BackgroundJobs/API.md) |
 | JC.FileStorage | [Setup](Documentation/JC.FileStorage/Setup.md) | [Guide](Documentation/JC.FileStorage/Guide.md) | [API](Documentation/JC.FileStorage/API.md) |
@@ -486,6 +487,7 @@ No additional configuration or dependencies are required beyond the .NET 11 SDK,
 - A **Major** or **Minor** bump in any package updates **all packages**
 - **Patch** versions are normally **package-specific**
 - **`CAP.SSO` is versioned separately**: it follows the contract CAP serves, not the suite, so its version does not match the other packages
+- **`JC.CLI` is versioned separately**: it is a tool that no package depends on, so suite and `JC.Core` bumps do not affect it
 - **`JC.Core` is the exception**: any patch update to `JC.Core` bumps the patch version of all packages **that depend on JC.Core** — which is every package except the standalone JC.SqlServer.Hangfire, and includes those depending on it transitively (JC.Identity.Shared.Web through JC.Identity.Shared, JC.Communication.Web and JC.FileStorage.Web through their own parents)
 
 ### What this means

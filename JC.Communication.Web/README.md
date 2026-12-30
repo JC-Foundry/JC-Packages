@@ -146,9 +146,9 @@ Without it the components render valid class names with no CSS behind them.
 
 ## Documentation
 
-- [Setup](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Communication/Communication.Web-Setup.md) — registration, framework selection, per-framework requirements
-- [Guide](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Communication/Communication.Web-Guide.md) — every component, nuances, and the JavaScript each expects
-- [API Reference](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Communication/Communication.Web-API.md)
+- [Setup](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Communication.Web/Setup.md) — registration, framework selection, per-framework requirements
+- [Guide](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Communication.Web/Guide.md) — every component, nuances, and the JavaScript each expects
+- [API Reference](https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/JC.Communication.Web/API.md)
 
 ## Versioning
 

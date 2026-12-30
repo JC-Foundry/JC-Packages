@@ -1,8 +1,8 @@
 # JC.Communication.Web — API reference
 
-Complete reference for all public types in the JC.Communication.Web package. See [Setup](Communication.Web-Setup.md) for registration and [Guide](Communication.Web-Guide.md) for usage examples.
+Complete reference for all public types in the JC.Communication.Web package. See [Setup](Setup.md) for registration and [Guide](Guide.md) for usage examples.
 
-> **Note:** Registration extensions (`AddCommunicationWeb`) are documented in [Setup](Communication.Web-Setup.md), not here.
+> **Note:** Registration extensions (`AddCommunicationWeb`) are documented in [Setup](Setup.md), not here.
 
 ## Models
 
@@ -407,7 +407,7 @@ Implements every property of the interface; see `ICommunicationFrameworkDictiona
 
 Sealed `ICommunicationFrameworkDictionary` implementation holding Tailwind CSS classes, chosen to reproduce Bootstrap 5's appearance as closely as utilities allow. Selected when `UIFramework.Tailwind` is configured. Targets Tailwind v4 and assumes Preflight.
 
-Contextual colours are Tailwind fragments rather than Bootstrap contextual names, and the dropdown's alignment is a placement utility such as `right-0`. Every class must reach Tailwind's scanner — see [Setup](Communication.Web-Setup.md#framework-specific-requirements).
+Contextual colours are Tailwind fragments rather than Bootstrap contextual names, and the dropdown's alignment is a placement utility such as `right-0`. Every class must reach Tailwind's scanner — see [Setup](Setup.md#framework-specific-requirements).
 
 ---
 
@@ -803,5 +803,5 @@ When `Prefix` is empty, the `.` separator is dropped and inputs are named `Email
 
 ## Next steps
 
-- [Setup](Communication.Web-Setup.md) — registration and framework selection.
-- [Guide](Communication.Web-Guide.md) — usage examples and nuances.
+- [Setup](Setup.md) — registration and framework selection.
+- [Guide](Guide.md) — usage examples and nuances.
