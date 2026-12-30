@@ -5,7 +5,7 @@
 - [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
 - An existing ASP.NET Core project using Razor Pages or MVC views
 - JC.Core registered — both JC.Communication and JC.Web depend on it
-- The JC.Communication features whose tag helpers you use: `AddNotifications` for the notification components, `AddMessaging` for the chat components. See [Notifications setup](Notifications-Setup.md) and [Messaging setup](Messaging-Setup.md)
+- The JC.Communication features whose tag helpers you use: `AddNotifications` for the notification components, `AddMessaging` for the chat components. See [Notifications setup](../JC.Communication/Notifications-Setup.md) and [Messaging setup](../JC.Communication/Messaging-Setup.md)
 - A CSS framework matching the one you register — Bootstrap 5, Tailwind v4, or jc-tailwind-ui — and an icon set matching the one you register, Bootstrap Icons or Font Awesome 6
 - See [Installation](../../README.md#installation) for how to add JC-Packages to your project
 
@@ -187,5 +187,5 @@ See [JC.Web UI setup](../JC.Web/UI-Setup.md#addframeworkdictionary--registering-
 
 ## Next steps
 
-- [Guide](Communication.Web-Guide.md) — every tag helper with examples, the framework dictionaries, and the JavaScript each component expects.
-- [API Reference](Communication.Web-API.md)
+- [Guide](Guide.md) — every tag helper with examples, the framework dictionaries, and the JavaScript each component expects.
+- [API Reference](API.md)

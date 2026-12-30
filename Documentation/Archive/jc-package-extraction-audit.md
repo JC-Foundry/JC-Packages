@@ -20,12 +20,12 @@ This is deliberately the *inverse* of a "package features we aren't using" audit
   - [JC.Identity](#jcidentity)
   - [JC.Core](#jccore)
   - [JC.Web](#jcweb)
-  - [JC.Github](#jcgithub)
+  - [JC.Github](#11--12-bug-reporter-screenshot-capture--storageretry--jcweb--jcgithub-)
   - [JC.BackgroundJobs](#jcbackgroundjobs)
 - [New packages](#new-packages)
-  - [JC.Caching](#jccaching-new)
-  - [JC.SignalR](#jcsignalr-new--proposed)
-  - [JC.Content.Moderation](#jccontentmoderation-new--optional)
+  - [JC.Caching](#jccaching-new--)
+  - [JC.SignalR](#jcsignalr-new--proposed-)
+  - [JC.Content.Moderation](#jccontentmoderation-new--optional-)
 - [Appendix: source-file index](#appendix-source-file-index)
 
 ---

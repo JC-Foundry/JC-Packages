@@ -1,6 +1,6 @@
 # JC.Communication.Web — Guide
 
-Tag helpers for rendering JC.Communication features in Razor views: notifications (dropdown, badge, toasts), messaging (thread view, chat list, compose box, participants), and a contact form. Covers how class names and icons are chosen, every tag helper with examples, and the JavaScript each component expects. See [Setup](Communication.Web-Setup.md) for registration and framework selection.
+Tag helpers for rendering JC.Communication features in Razor views: notifications (dropdown, badge, toasts), messaging (thread view, chat list, compose box, participants), and a contact form. Covers how class names and icons are chosen, every tag helper with examples, and the JavaScript each component expects. See [Setup](Setup.md) for registration and framework selection.
 
 All tag helpers are self-closing (`TagStructure.WithoutEndTag`).
 
@@ -21,7 +21,7 @@ The practical consequence is that the components' colour and icon attributes are
 <notification-badge badge-colour="danger" />
 ```
 
-Set a colour explicitly and you are writing that framework's vocabulary, so the value has to match the framework you registered. See [Contextual colours change meaning per framework](Communication.Web-Setup.md#contextual-colours-change-meaning-per-framework).
+Set a colour explicitly and you are writing that framework's vocabulary, so the value has to match the framework you registered. See [Contextual colours change meaning per framework](Setup.md#contextual-colours-change-meaning-per-framework).
 
 ### Icon values are complete class attributes
 
@@ -129,7 +129,7 @@ Renders a stack of toasts, one per notification. Suited to real-time notificatio
 
 Each toast carries a type-based icon and colour, a title, a relative timestamp and a close button. A notification with a `UrlLink` has its whole content wrapped in an `<a>`.
 
-**Nuance:** when a notification has `BodyHtml` set, it is written into the toast **unencoded** — that is the point of the property, and it is why `BodyHtml` must never hold unsanitised user input. Without it, `Body` is truncated and HTML-encoded as normal. Sanitise on write with JC.Web's [`ContentSanitiser`](../JC.Web/UI-Guide.md#sanitising-user-html) if the value can originate from a user.
+**Nuance:** when a notification has `BodyHtml` set, it is written into the toast **unencoded** — that is the point of the property, and it is why `BodyHtml` must never hold unsanitised user input. Without it, `Body` is truncated and HTML-encoded as normal. Sanitise on write with JC.Content's [`ContentSanitiser`](../JC.Content/Guide.md#html-sanitisation) if the value can originate from a user.
 
 **Nuance:** `model` is the only attribute that is not null-checked into a suppressed output — a null model renders an empty container rather than nothing.
 
@@ -427,5 +427,5 @@ The resolver is invoked synchronously, once per user ID encountered — includin
 
 ## Next steps
 
-- [Setup](Communication.Web-Setup.md) — registration, framework selection, and per-framework requirements.
-- [API Reference](Communication.Web-API.md)
+- [Setup](Setup.md) — registration, framework selection, and per-framework requirements.
+- [API Reference](API.md)

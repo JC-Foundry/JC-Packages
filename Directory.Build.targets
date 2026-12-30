@@ -1,0 +1,11 @@
+<Project>
+  <!-- A package ships the guides in Documentation/<PackageId>/. One without that folder packs as normal.
+       In a targets file because PackageId is set in each csproj. -->
+  <!-- The path mirrors Documentation/, so JC.CLI can resolve links between guides. -->
+  <ItemGroup Condition="'$(PackageId)' != '' And Exists('$(MSBuildThisFileDirectory)Documentation\$(PackageId)')">
+    <None Include="$(MSBuildThisFileDirectory)Documentation\$(PackageId)\**\*.md"
+          Pack="true"
+          PackagePath="docs\$(PackageId)\%(RecursiveDir)%(Filename)%(Extension)"
+          Visible="false" />
+  </ItemGroup>
+</Project>

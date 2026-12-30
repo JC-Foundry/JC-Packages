@@ -354,7 +354,7 @@ cache.Invalidate(userId: targetUserId);
 
 `NotificationType` carries semantic meaning. The icon and colour it renders as are decided by whichever UI package draws the notification, not by this one — JC.Communication references only JC.Core, so it cannot see a framework dictionary, and a presentation default is not its business.
 
-For Razor applications that package is JC.Communication.Web, whose `<notification-dropdown>` and `<notification-toast>` resolve both from dictionaries selected by the configured CSS framework and icon set. See [How class names and icons are chosen](Communication.Web-Guide.md#how-class-names-and-icons-are-chosen) for the mappings and how to change them.
+For Razor applications that package is JC.Communication.Web, whose `<notification-dropdown>` and `<notification-toast>` resolve both from dictionaries selected by the configured CSS framework and icon set. See [How class names and icons are chosen](../JC.Communication.Web/Guide.md#how-class-names-and-icons-are-chosen) for the mappings and how to change them.
 
 Rendering notifications yourself means supplying your own mapping from `NotificationType` to whatever your markup needs:
 

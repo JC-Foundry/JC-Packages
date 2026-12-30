@@ -14,6 +14,15 @@ You will need to update/verify the following documentation when you make changes
 
 Some packages have split setup-guide-api documentation based on the package's area/feature it implements.
 
+### Guides ship with the package
+
+Every Markdown file in `Documentation/<PackageId>/` is packed with that package, and [JC.CLI](../JC.CLI/README.md) copies it into applications.
+
+- **Name the folder exactly after the package ID.** There is no list to update. A package without a folder packs as normal, but a test fails until it is covered by its parent or its README in `JC.CLI/Helpers/GuideSources.cs`.
+- **Keep anything not meant for consumers out of these folders.** Proposals and notes belong elsewhere in `Documentation/`.
+- **Corrections reach applications with the next release of that package.** Pack from a clean, pushed commit, because links are pinned to it.
+- **Links are tested.** A link to a missing file or section, including a renamed heading, fails the pull request checks.
+
 **The codebase is the only source of truth.** Verify every signature, default, namespace and behavioural claim against the source before writing it down. Do not carry a statement across from an existing document, a release note or a design document without re-checking it — those go stale, and a wrong default is worse than a missing one.
 
 **Never describe a previous version.** Documentation states what the package does now. Migration guidance belongs in the release notes for the major version that introduced the change, and nowhere else.
