@@ -16,7 +16,7 @@ JC.CLI comes from the same NuGet feed as the other JC packages.
 # Only if the repository has no tool manifest yet
 dotnet new tool-manifest
 
-dotnet tool install JC.CLI --version 1.0.0
+dotnet tool install JC.CLI --version 1.0.1
 ```
 
 ### 2. Keep the generated files out of Git and builds
@@ -122,6 +122,7 @@ A package whose version has no guides is listed as having none. That does not co
 ## How it behaves
 
 - **It trusts the last restore.** It never restores, contacts a feed or changes package references. Restore first after editing references or switching branches.
+- **Release notes are included.** Every package carries the whole suite's notes, and the newest copy restored goes in `Release-Notes/`.
 - **Versions can differ between projects.** Each version then has its own folder, such as `JC.Core/8.2.1/`, and the index shows which project uses which.
 - **Links are adjusted.** A link to a package the application does not have goes to GitHub, at the commit the package was built from.
 

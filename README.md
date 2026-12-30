@@ -516,7 +516,7 @@ In short:
 
 ### Release notes
 
-Release notes are published under [Documentation/Release-Notes](Documentation/Release-Notes/) for **major** versions only — they are the only releases that introduce breaking changes and therefore need migration guidance. Minor (feature) and patch (fix) releases are backward-compatible, so they ship no release notes; newly added features are documented in each package's documentation.
+Release notes are published under [Documentation/Release-Notes](Documentation/Release-Notes/) and included in every package. **Major** versions introduce breaking changes, so their notes carry migration guidance. Minor (feature) releases have a shorter document of their own, and patch (fix) releases have an entry in the [patch record](Documentation/Release-Notes/README.md#patch-releases).
 
 ## License
 

@@ -8,7 +8,7 @@
         <PackAsTool>true</PackAsTool>
         <ToolCommandName>dotnet-jc</ToolCommandName>
         <PackageId>JC.CLI</PackageId>
-        <Version>1.0.0</Version>
+        <Version>1.0.1</Version>
         <IsPackable>true</IsPackable>
         <Description>Command-line tool for applications using JC-Packages. Copies the guides for the restored package versions into the application.</Description>
         <PackageTags>$(PackageTags);cli;documentation</PackageTags>

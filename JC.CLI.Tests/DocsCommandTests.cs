@@ -159,6 +159,59 @@ public sealed class DocsCommandTests : IDisposable
         Assert.Equal("hf", _app.Read("JC.SqlServer.Hangfire/README.md"));
     }
 
+    // Release notes
+
+    private static TestPackage WithNotes(TestPackage package, params string[] versions)
+    {
+        package.Files["release-notes/README.md"] =
+            string.Concat(versions.Select(v => $"| {v} | x |\n")) + "[8.2.0](Minor/v8.2.0.md) [setup](../JC.Core/Setup.md)";
+        package.Files["release-notes/Minor/v8.2.0.md"] = "[policy](../../../README.md#policy)";
+        return package;
+    }
+
+    [Fact]
+    public void A_patch_to_one_package_brings_the_newest_release_notes()
+    {
+        _app.Restore(WithNotes(Core("8.2.5"), "8.2.5", "8.2.0"), WithNotes(Jobs("8.2.1"), "8.2.0"));
+        Sync();
+        Assert.Contains("These are from JC.Core 8.2.5", _app.Read("INDEX.md"));
+
+        // A lower version than JC.Core, but released later
+        _app.Restore(WithNotes(Core("8.2.5"), "8.2.5", "8.2.0"), WithNotes(Jobs("8.2.2"), "8.2.2", "8.2.5", "8.2.0"));
+        Sync();
+        Assert.Contains("These are from JC.BackgroundJobs 8.2.2", _app.Read("INDEX.md"));
+
+        var notes = _app.Read("Release-Notes/README.md");
+        Assert.StartsWith("| 8.2.2 |", notes);
+        Assert.Contains("[8.2.0](Minor/v8.2.0.md) [setup](../JC.Core/Setup.md)", notes);
+        Assert.Contains("/blob/commit-8.2.2/README.md#policy", _app.Read("Release-Notes/Minor/v8.2.0.md"));
+        Assert.Equal(DocsCommand.Success, _app.Run("status"));
+    }
+
+    [Fact]
+    public void Release_notes_do_not_replace_parent_guides_or_readmes()
+    {
+        _app.Restore(
+            Core(),
+            WithNotes(MySql(), "8.2.3"),
+            new TestPackage("JC.SqlServer.Hangfire", "8.2.0", new() { ["README.md"] = "hf" }));
+        Sync();
+
+        Assert.Contains("| JC.MySql | 8.2.3 | Direct | [Database-Setup](JC.Core/Database-Setup.md)", _app.Read("INDEX.md"));
+        Assert.Equal("hf", _app.Read("JC.SqlServer.Hangfire/README.md"));
+        Assert.StartsWith("| 8.2.3 |", _app.Read("Release-Notes/README.md"));
+    }
+
+    [Fact]
+    public void Packages_without_release_notes_have_none_listed()
+    {
+        _app.Restore(Core());
+        Sync();
+
+        Assert.False(_app.Exists("Release-Notes"));
+        Assert.DoesNotContain("Release notes", _app.Read("INDEX.md"));
+    }
+
     // Several versions of one package
 
     [Fact]

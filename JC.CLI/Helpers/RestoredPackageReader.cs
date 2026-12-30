@@ -12,6 +12,8 @@ public static class RestoredPackageReader
     private const string PackagedGuidesFolder = "docs/";
     private const string RepositoryGuidesFolder = "Documentation/";
     private const string ReadmeFile = "README.md";
+    private const string PackagedReleaseNotesFolder = "release-notes/";
+    private const string RepositoryReleaseNotesFolder = "Documentation/Release-Notes/";
 
     public static IReadOnlyList<RestoredPackage> Read(Selection selection)
     {
@@ -115,7 +117,11 @@ public static class RestoredPackageReader
             uses,
             RepositoryUrl,
             string.IsNullOrWhiteSpace(repository!.Commit) ? null : repository.Commit,
-            guides);
+            guides,
+            files.Where(f => f.StartsWith(PackagedReleaseNotesFolder, StringComparison.Ordinal))
+                .Order(StringComparer.Ordinal)
+                .Select(f => ToReleaseNote(id, folder, f))
+                .ToList());
     }
 
     private static Guide ToGuide(string packageId, string packageFolder, string file)
@@ -129,5 +135,14 @@ public static class RestoredPackageReader
             Path.Combine(packageFolder, file),
             RepositoryGuidesFolder + file[PackagedGuidesFolder.Length..],
             $"{packageId}/{string.Join('/', segments.Skip(2))}");
+    }
+
+    private static Guide ToReleaseNote(string packageId, string packageFolder, string file)
+    {
+        if (file.Split('/').Contains(".."))
+            throw new DocsException($"{packageId} contains a release note at an unexpected path: {file}");
+
+        var path = file[PackagedReleaseNotesFolder.Length..];
+        return new Guide(Path.Combine(packageFolder, file), RepositoryReleaseNotesFolder + path, $"{ReleaseNotesSource.OutputFolder}/{path}");
     }
 }

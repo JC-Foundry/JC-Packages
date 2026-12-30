@@ -8,4 +8,12 @@
           PackagePath="docs\$(PackageId)\%(RecursiveDir)%(Filename)%(Extension)"
           Visible="false" />
   </ItemGroup>
+
+  <!-- Every suite package carries the release notes, so that a patch to one package brings its own entry. -->
+  <ItemGroup Condition="$(PackageId.StartsWith('JC.')) And '$(PackageId)' != 'JC.CLI'">
+    <None Include="$(MSBuildThisFileDirectory)Documentation\Release-Notes\**\*.md"
+          Pack="true"
+          PackagePath="release-notes\%(RecursiveDir)%(Filename)%(Extension)"
+          Visible="false" />
+  </ItemGroup>
 </Project>
