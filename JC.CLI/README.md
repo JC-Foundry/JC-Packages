@@ -1,6 +1,9 @@
 # JC.CLI
 
-A command-line tool for applications using [JC-Packages](https://github.com/JC-Foundry/JC-Packages). It copies the guides for the exact package versions an application has restored into `docs/pckg-docs/`, with an index, so that Claude and developers read documentation matching the code they are using.
+A command-line tool for applications using [JC-Packages](https://github.com/JC-Foundry/JC-Packages). It does two things:
+
+- **Guides:** `dotnet jc docs` copies the guides for the exact package versions an application has restored into `docs/pckg-docs/`, with an index, so that Claude and developers read documentation matching the code they are using.
+- **Updates:** `dotnet jc update` moves an application's JC packages to newer versions together. See [Update the packages](#update-the-packages).
 
 It is optional. An application that does not install it builds, tests and runs as before.
 
@@ -16,7 +19,7 @@ JC.CLI comes from the same NuGet feed as the other JC packages.
 # Only if the repository has no tool manifest yet
 dotnet new tool-manifest
 
-dotnet tool install JC.CLI --version 1.0.1
+dotnet tool install JC.CLI --version 1.1.0
 ```
 
 ### 2. Keep the generated files out of Git and builds
@@ -51,7 +54,7 @@ Add this to the application's `CLAUDE.md`:
 
 Before working with JC packages, open `docs/pckg-docs/INDEX.md` directly. It is ignored by Git, so searches may not find it. Match the package version to the project you are editing, and read only the pages you need.
 
-After changing package references, run `dotnet restore`, then `dotnet jc docs sync`. If the tool is missing, run `dotnet tool restore` first.
+To update JC packages, use `dotnet jc update` (`--help` lists the options). It restores and syncs the guides. After changing package references any other way, run `dotnet restore`, then `dotnet jc docs sync`. If the tool is missing, run `dotnet tool restore` first.
 
 If a package has no guides, say which package and version. Do not assume that newer APIs exist. Never edit the generated files: corrections belong in JC-Packages.
 ```
@@ -100,6 +103,36 @@ The tool refuses to touch a `docs/pckg-docs/` folder that it did not create. To 
 5. Delete the old folder and commit. Git records the tracked copies as deleted, and ignores the generated ones.
 6. Check that a fresh clone can generate the guides.
 
+## Update the packages
+
+Run this from the folder containing the solution:
+
+```bash
+dotnet jc update                              # Every JC package, to the newest version in the current major
+dotnet jc update --patch                      # Newest patch of the current minor only
+dotnet jc update --major                      # Newest version, even in a new major
+dotnet jc update --version 8.2.2              # A specific version
+dotnet jc update --version 8.2                # Each package's newest 8.2 patch
+dotnet jc update JC.Github --version 8.2.3    # Chosen packages only
+```
+
+It changes the versions in the project files, restores, and syncs the guides if the application uses them. If the restore fails, it puts the project files back.
+
+| Option | What it does |
+|---|---|
+| `-p`, `--patch` | Stays in the current minor |
+| `-mj`, `--major` | Allows a new major. Read its release notes first: they have the upgrade steps |
+| `--version <version>` | An exact version, or a minor such as `8.2`. Cannot be combined with `--patch` or `--major` |
+| `--dry-run` | Shows the changes without making them |
+| `--no-restore` | Changes the project files only |
+| `--solution <path>`, `--project <path>` | Chooses what to update, when the folder contains more than one |
+
+- **Named packages bring what they need.** If JC.Github needs a newer JC.Core and a project references JC.Core directly, that reference is raised too. It never adds references.
+- **It changes everything or nothing.** If any chosen package does not have the version asked for, it lists them and stops. It also refuses to leave packages on different major versions.
+- **CAP.SSO has its own version**, so `--version` leaves it alone unless it is named or JC.CAP needs a newer one.
+- **It uses the feeds in your NuGet configuration, but never nuget.org.** JC packages are not published there.
+- **Versions must be plain**, such as `8.2.2`, in a project file, `Directory.Packages.props` or `Directory.Build.props`. It stops at a property, range or wildcard.
+
 ## Commands
 
 | Command | What it does |
@@ -108,6 +141,7 @@ The tool refuses to touch a `docs/pckg-docs/` folder that it did not create. To 
 | `dotnet jc docs sync` | Brings the guides up to date |
 | `dotnet jc docs sync --force` | Rewrites every generated file, even if it is current |
 | `dotnet jc docs clean` | Removes the generated files and nothing else |
+| `dotnet jc update` | Updates the JC packages. See [Update the packages](#update-the-packages) |
 
 `status` and `sync` accept `--solution <path>` or `--project <path>`, which is needed when the folder contains more than one solution. Use the same choice each time: to change it, run `clean` first.
 
@@ -121,7 +155,7 @@ A package whose version has no guides is listed as having none. That does not co
 
 ## How it behaves
 
-- **It trusts the last restore.** It never restores, contacts a feed or changes package references. Restore first after editing references or switching branches.
+- **The docs commands trust the last restore.** They never restore, contact a feed or change package references. Restore first after editing references or switching branches.
 - **Release notes are included.** Every package carries the whole suite's notes, and the newest copy restored goes in `Release-Notes/`.
 - **Versions can differ between projects.** Each version then has its own folder, such as `JC.Core/8.2.1/`, and the index shows which project uses which.
 - **Links are adjusted.** A link to a package the application does not have goes to GitHub, at the commit the package was built from.

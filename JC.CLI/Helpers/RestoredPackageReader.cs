@@ -52,7 +52,7 @@ public static class RestoredPackageReader
             {
                 // The id is all there is to go on, and only a JC package matters
                 if (library.Name.StartsWith("JC.", StringComparison.OrdinalIgnoreCase) || GuideSources.ReadmePackages.Contains(library.Name))
-                    throw new DocsException(
+                    throw new ToolException(
                         $"{library.Name} {library.Version} is missing from the NuGet package folder. Run 'dotnet restore' first.");
                 continue;
             }
@@ -73,14 +73,14 @@ public static class RestoredPackageReader
     {
         var path = Path.Combine(Path.GetDirectoryName(project)!, "obj", LockFileFormat.AssetsFileName);
         if (!File.Exists(path))
-            throw new DocsException($"{name} has not been restored. Run 'dotnet restore' first.");
+            throw new ToolException($"{name} has not been restored. Run 'dotnet restore' first.");
 
         // NuGet reports unreadable data as a negative version
         var assets = LockFileUtilities.GetLockFile(path, NullLogger.Instance);
         if (assets is null || assets.Version < 0 || assets.PackageSpec is null)
-            throw new DocsException($"The restore data for {name} could not be read. Run 'dotnet restore' again.");
+            throw new ToolException($"The restore data for {name} could not be read. Run 'dotnet restore' again.");
         if (assets.LogMessages.Any(m => m.Level == LogLevel.Error))
-            throw new DocsException($"The last restore of {name} failed. Fix it and run 'dotnet restore' again.");
+            throw new ToolException($"The last restore of {name} failed. Fix it and run 'dotnet restore' again.");
 
         return assets;
     }
@@ -129,7 +129,7 @@ public static class RestoredPackageReader
         // docs/<folder>/<guide>: the folder is the one under Documentation/
         var segments = file.Split('/');
         if (segments.Length < 3 || segments.Contains(".."))
-            throw new DocsException($"{packageId} contains a guide at an unexpected path: {file}");
+            throw new ToolException($"{packageId} contains a guide at an unexpected path: {file}");
 
         return new Guide(
             Path.Combine(packageFolder, file),
@@ -140,7 +140,7 @@ public static class RestoredPackageReader
     private static Guide ToReleaseNote(string packageId, string packageFolder, string file)
     {
         if (file.Split('/').Contains(".."))
-            throw new DocsException($"{packageId} contains a release note at an unexpected path: {file}");
+            throw new ToolException($"{packageId} contains a release note at an unexpected path: {file}");
 
         var path = file[PackagedReleaseNotesFolder.Length..];
         return new Guide(Path.Combine(packageFolder, file), RepositoryReleaseNotesFolder + path, $"{ReleaseNotesSource.OutputFolder}/{path}");

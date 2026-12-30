@@ -49,7 +49,7 @@ See minor and patch releases below.
 ## Patch releases
 **Note**: Patch releases carry no separate release notes document; only the summary listed below.
 
-**Global** means JC.Core and every package that depends on it. JC.SqlServer.Hangfire, CAP.SSO and JC.CLI are named when they are released too.
+**Global** means JC.Core and every package that depends on it. JC.SqlServer.Hangfire, CAP.SSO and JC.CLI are named when they are released too. A row without a version is a release of CAP.SSO or JC.CLI alone.
 
 ---
 
@@ -58,6 +58,7 @@ See minor and patch releases below.
 
 | Version | Packages | Date             | Summary |
 |---------|----------|------------------|---------|
+| –       | JC.CLI | 30 December 2026 | 1.1.0 adds `dotnet jc update`, which moves an application's JC packages to newer versions together, then restores and syncs the guides. See [Update the packages](../../JC.CLI/README.md#update-the-packages). |
 | 8.2.2   | Global, JC.SqlServer.Hangfire, JC.CLI | 30 December 2026 | Every package includes the suite's release notes, so updating any one of them brings the latest. [JC.CLI](../../JC.CLI/README.md) 1.0.1 copies the newest into the application beside the guides. No code changes. |
 | 8.2.1   | Global, JC.SqlServer.Hangfire, JC.CLI | 30 December 2026 | Packages include their own setup, guide and API documents, which the new optional [JC.CLI](../../JC.CLI/README.md) tool (1.0.0) copies into an application for the versions it has restored. JC.Communication.Web's documents move to their own folder, and its guide now correctly names JC.Content as the home of `ContentSanitiser`. JC.Content takes AngleSharp 1.11.4. No API changes. |
 
