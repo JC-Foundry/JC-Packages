@@ -52,6 +52,13 @@ See minor and patch releases below.
 ---
 
 ### Version 8
+#### v8.2.x
+
+| Version | Packages | Date             | Summary |
+|---------|----------|------------------|---------|
+| 8.2.2   | Global   | 30 December 2026 | Every package includes the suite's release notes, so updating any one of them brings the latest. [JC.CLI](../../JC.CLI/README.md) 1.0.1 copies the newest into the application beside the guides. No code changes. |
+| 8.2.1   | Global   | 30 December 2026 | Packages include their own setup, guide and API documents, which the new optional [JC.CLI](../../JC.CLI/README.md) tool (1.0.0) copies into an application for the versions it has restored. JC.Communication.Web's documents move to their own folder, and its guide now correctly names JC.Content as the home of `ContentSanitiser`. JC.Content takes AngleSharp 1.11.4. No API changes. |
+
 #### v8.1.x
 
 | Version | Packages | Date             | Summary |

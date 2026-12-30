@@ -55,15 +55,16 @@ public class DocsService(string root)
 
     private static SortedDictionary<string, byte[]> Render(IReadOnlyList<RestoredPackage> packages)
     {
+        var releaseNotes = ReleaseNotesSource.Find(packages);
         var files = new SortedDictionary<string, byte[]>(StringComparer.Ordinal)
         {
-            [IndexRenderer.FileName] = Encoding.UTF8.GetBytes(IndexRenderer.Render(packages))
+            [IndexRenderer.FileName] = Encoding.UTF8.GetBytes(IndexRenderer.Render(packages, releaseNotes))
         };
 
         foreach (var package in packages)
         {
             var outputPaths = GuideResolver.OutputPaths(package, packages);
-            foreach (var guide in package.Guides)
+            foreach (var guide in package == releaseNotes ? package.Guides.Concat(package.ReleaseNotes) : package.Guides)
             {
                 var markdown = LinkRewriter.Rewrite(File.ReadAllText(guide.SourcePath), guide, package, outputPaths);
                 files.Add(guide.OutputPath, Encoding.UTF8.GetBytes(markdown));

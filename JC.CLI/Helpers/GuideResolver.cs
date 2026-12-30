@@ -30,6 +30,10 @@ public static class GuideResolver
                 paths[guide.RepositoryPath] = candidates.Count == 1 ? guide.OutputPath : IndexRenderer.FileName;
         }
 
+        // Only release notes link to release notes, so these always come from the same package
+        foreach (var note in from.ReleaseNotes)
+            paths[note.RepositoryPath] = note.OutputPath;
+
         return paths;
     }
 

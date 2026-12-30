@@ -14,7 +14,8 @@ public record RestoredPackage(
     IReadOnlyList<PackageUse> Uses,
     string RepositoryUrl,
     string? Commit,
-    IReadOnlyList<Guide> Guides)
+    IReadOnlyList<Guide> Guides,
+    IReadOnlyList<Guide> ReleaseNotes)
 {
     public bool IsDirect => Uses.Any(u => u.IsDirect);
 }

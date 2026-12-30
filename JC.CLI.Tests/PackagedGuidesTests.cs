@@ -24,6 +24,30 @@ public class PackagedGuidesTests(PackedSuite suite) : IClassFixture<PackedSuite>
     }
 
     [Fact]
+    public void Every_suite_package_ships_all_the_release_notes()
+    {
+        var folder = Path.Combine(Repository.Root, "Documentation", "Release-Notes");
+        var expected = Directory.GetFiles(folder, "*.md", SearchOption.AllDirectories)
+            .Select(file => $"release-notes/{Path.GetRelativePath(folder, file).Replace('\\', '/')}")
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.All(suite.Files.Where(p => p.Key != "CAP.SSO"), package => Assert.Equal(
+            expected,
+            package.Value.Where(f => f.StartsWith("release-notes/", StringComparison.Ordinal)).Order(StringComparer.Ordinal)));
+    }
+
+    [Fact]
+    public void Every_suite_version_is_in_the_release_notes()
+    {
+        var notes = File.ReadAllText(Path.Combine(Repository.Root, "Documentation", "Release-Notes", "README.md"));
+
+        Assert.All(suite.Packages.Where(p => p.Id != "CAP.SSO"), p => Assert.True(
+            Regex.IsMatch(notes, $@"^\|\s*\[?v?{Regex.Escape(p.Version)}\b", RegexOptions.Multiline),
+            $"{p.Id} {p.Version} has no entry in Documentation/Release-Notes/README.md"));
+    }
+
+    [Fact]
     public void Every_package_has_guidance() => Assert.All(suite.Packages, p => Assert.True(
         p.Guides.Count > 0 || suite.Packages.Any(x => GuideSources.Parents.TryGetValue(p.Id, out var s) && x.Id == s.Parent),
         $"{p.Id} has no guides, parent or README"));
@@ -36,14 +60,15 @@ public class PackagedGuidesTests(PackedSuite suite) : IClassFixture<PackedSuite>
 
     private void AssertLinks(IReadOnlyList<RestoredPackage> packages)
     {
-        var available = packages.SelectMany(p => p.Guides).Select(g => g.OutputPath).ToHashSet();
+        var releaseNotes = ReleaseNotesSource.Find(packages);
+        var available = packages.SelectMany(p => p.Guides).Concat(releaseNotes?.ReleaseNotes ?? []).Select(g => g.OutputPath).ToHashSet();
         var broken = new List<string>();
 
         foreach (var package in packages)
         {
             var pinned = new Regex($"^{Regex.Escape(package.RepositoryUrl)}/(blob|tree)/{package.Commit}/");
             var outputPaths = GuideResolver.OutputPaths(package, packages);
-            foreach (var guide in package.Guides)
+            foreach (var guide in package == releaseNotes ? package.Guides.Concat(package.ReleaseNotes) : package.Guides)
             {
                 var markdown = LinkRewriter.Rewrite(File.ReadAllText(guide.SourcePath), guide, package, outputPaths);
                 if (markdown.Contains("(link unavailable)") || markdown.Contains($"{package.RepositoryUrl}/blob/master"))

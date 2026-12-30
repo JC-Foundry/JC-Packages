@@ -20,7 +20,7 @@ public class LinkRewriterTests
     };
 
     private static string Rewrite(string markdown, string? commit = "abc") =>
-        LinkRewriter.Rewrite(markdown, Guide, new RestoredPackage("JC.Core", "1.0.0", [], Repository, commit, [Guide]), OutputPaths);
+        LinkRewriter.Rewrite(markdown, Guide, new RestoredPackage("JC.Core", "1.0.0", [], Repository, commit, [Guide], []), OutputPaths);
 
     [Theory]
     [InlineData("[a](Guide.md)")]

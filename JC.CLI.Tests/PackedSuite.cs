@@ -32,8 +32,9 @@ public sealed class PackedSuite : IDisposable
             if (id == "JC.CLI")
                 continue; // The tool itself, which applications do not reference
 
+            var version = Path.GetFileNameWithoutExtension(archive)[(id.Length + 1)..];
             files.Add(id, entries);
-            packages.Add(RestoredPackageReader.ReadPackage(folder, id, "0.0.0", [new PackageUse("App", "net10.0", true)], entries)!);
+            packages.Add(RestoredPackageReader.ReadPackage(folder, id, version, [new PackageUse("App", "net10.0", true)], entries)!);
         }
 
         Files = files;
