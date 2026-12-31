@@ -17,7 +17,7 @@
          Include rather than Update: pack runs in the multi-target outer build, where the
          SDK's default globs do not apply. -->
     <ItemGroup>
-        <None Include="jc-communication.tailwind.css" Pack="true" PackagePath="contentFiles\any\any\" PackageCopyToOutput="false" />
+        <None Include="jc-communication.tailwind.css" Pack="true" PackagePath="contentFiles\any\any\jc-communication.tailwind.css" PackageCopyToOutput="false" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(UseLocalProjectReferences)' == 'true'">
