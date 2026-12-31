@@ -33,6 +33,7 @@ Minor and patch versions have the status of their major version. Notes for unsup
 
 | Version                  | Date             | Summary |
 |--------------------------|------------------|---------|
+| [8.3.0](Minor/v8.3.0.md) | 31 December 2026 | Email retries in JC.Communication; SEO settings per host in JC.Web; secrets kept out of the audit trail; sign-ins re-checked every minute; fixes to transactions, clean-up jobs, rate limiting and the sitemap. Some fixes change behaviour, so read its upgrade steps |
 | [8.2.0](Minor/v8.2.0.md) | 24 December 2026 | GitHub App authentication and a retry job for unsent reports in JC.Github; `UseProxyHeaders` and `UseHealthEndpoint` in JC.Web; role filter for the Hangfire dashboard; `Microsoft.Data.SqlClient` moves to 8.0.0 |
 | [8.1.0](Minor/v8.1.0.md) | 22 December 2026 | `CoreHelpers.ConfigureCulture` sets an application's culture; `AddDockerSecrets` in JC.Web reads Docker secrets into configuration; sitemap, canonical and image URLs fixed on Linux; duplicate `type` removed from JSON-LD |
 

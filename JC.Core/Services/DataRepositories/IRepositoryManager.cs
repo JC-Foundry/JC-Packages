@@ -38,24 +38,28 @@ public interface IRepositoryManager
     IRepositoryManager For(Type contextType);
 
     /// <summary>
-    /// Begins a new database transaction.
+    /// Begins a database transaction, or joins the one already open on this manager.
+    /// Each call needs its own <see cref="CommitTransactionAsync"/> or <see cref="RollbackTransactionAsync"/>.
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The started transaction.</returns>
+    /// <returns>The current transaction. End it through this manager, not directly.</returns>
     Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Saves pending changes and commits the current transaction.
+    /// Saves pending changes, and commits the transaction if this is the outermost use of it.
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
-    /// <exception cref="InvalidOperationException">Thrown if no transaction has been started.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown if no transaction has been started, or if a nested use of it was rolled back.
+    /// </exception>
     Task CommitTransactionAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Rolls back the current transaction and discards pending changes.
+    /// Rolls back the current transaction, including any outer use of it, and discards every change waiting to be saved on the context,
+    /// including any made before the transaction began. Entities loaded earlier are no longer tracked.
     /// </summary>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <param name="cancellationToken">Not used: a rollback always runs to completion.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
     /// <exception cref="InvalidOperationException">Thrown if no transaction has been started.</exception>
     Task RollbackTransactionAsync(CancellationToken cancellationToken = default);

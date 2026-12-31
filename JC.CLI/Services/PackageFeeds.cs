@@ -86,7 +86,7 @@ public sealed class PackageFeeds : IDisposable
             var resource = await Repository.Factory.GetCoreV3(source).GetResourceAsync<FindPackageByIdResource>()
                 ?? throw new ToolException($"'{source.Name}' is not a NuGet feed.");
             var versions = await resource.GetAllVersionsAsync(id, _cache, NullLogger.Instance, CancellationToken.None);
-            return (versions ?? []).Select(v => (v, resource)).ToList();
+            return versions.Select(v => (v, resource)).ToList();
         }
         catch (Exception ex) when (ex is NuGetProtocolException or HttpRequestException)
         {

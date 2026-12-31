@@ -563,7 +563,7 @@ Returns the names of every folder registered for `tenantId`, or an empty list wh
 |-----------|------|---------|-------------|
 | `folder` | `FolderModel` | — | The folder to resolve the limit for. |
 
-The size limit in force for `folder` — its own `MaxBytes` if set, otherwise `DefaultMaxBytes`, otherwise null for no limit. Does not consult the registered folders, so a `FolderModel` that was never registered resolves the same way.
+The size limit in force for `folder`. Uses the `MaxBytes` the folder was registered with, matched by tenant and name, then the `MaxBytes` on `folder` itself, then `DefaultMaxBytes`, otherwise null for no limit. A `FolderModel` that was never registered starts from its own limit.
 
 #### ResolveAllowedExtensions(FolderModel folder)
 
@@ -573,7 +573,7 @@ The size limit in force for `folder` — its own `MaxBytes` if set, otherwise `D
 |-----------|------|---------|-------------|
 | `folder` | `FolderModel` | — | The folder to resolve the extensions for. |
 
-The allowed extensions in force for `folder` — its own `AllowedExtensions` if set, otherwise `DefaultAllowedExtensions`, otherwise null for any extension that is not blocked.
+The allowed extensions in force for `folder`. Uses the `AllowedExtensions` the folder was registered with, matched by tenant and name, then those on `folder` itself, then `DefaultAllowedExtensions`, otherwise null for any extension that is not blocked.
 
 #### ValidateFile(FolderModel folder, string extension, long sizeBytes)
 

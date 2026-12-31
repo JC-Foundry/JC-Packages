@@ -37,7 +37,8 @@ public class EmailLog : LogModel
     public ICollection<EmailRecipientLog> EmailRecipientLogs { get; set; }
 
     /// <summary>
-    /// The email body content log. Only populated when <see cref="EmailLoggingMode.FullLog"/> is used.
+    /// The email body content log. Only populated when <see cref="EmailLoggingMode.FullLog"/> is used,
+    /// or while a failed email can still be retried.
     /// </summary>
     public EmailContentLog? EmailContentLog { get; set; }
 

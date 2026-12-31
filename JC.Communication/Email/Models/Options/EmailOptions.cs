@@ -38,6 +38,12 @@ public class EmailOptions
     /// </remarks>
     public long MaxTotalAttachmentBytes { get; set; } = 18L * 1024 * 1024;
 
+    /// <summary>
+    /// Settings for retrying emails that failed to send. Retries need a <see cref="LoggingMode"/> other than
+    /// <see cref="EmailLoggingMode.None"/>.
+    /// </summary>
+    public EmailRetryOptions Retry { get; } = new();
+
     public EmailBranding DefaultBranding { get; set; } = new("JC Foundry");
 
 
@@ -114,6 +120,7 @@ public enum EmailLoggingMode
 
     /// <summary>
     /// Logs metadata only (sender, recipients, subject, send result) without email body content.
+    /// When retries are on, the body of a failed email is kept until it is sent or can no longer be retried.
     /// </summary>
     ExcludeContent,
 

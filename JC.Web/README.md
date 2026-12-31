@@ -161,6 +161,12 @@ builder.Services.AddSitemapProvider<ProductSitemapProvider>();
 
 The sitemap merges discovered routes, explicit entries and provider results, and splits behind an index past 50,000 URLs. **`UseSeo` must come before the bot filter** — otherwise the crawlers these files exist for get a 403.
 
+For several hosts, give each its own settings on top of the shared ones:
+
+```csharp
+builder.Services.AddSeoHost("shop.example.com", "https://shop.example.com", meta: o => o.SiteName = "Example Shop");
+```
+
 ### UI
 
 Tag helpers and builders that name no framework of their own:

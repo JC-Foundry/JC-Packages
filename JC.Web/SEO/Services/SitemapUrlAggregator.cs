@@ -1,11 +1,12 @@
 using JC.Web.SEO.Helpers;
 using JC.Web.SEO.Models;
 using JC.Web.SEO.Models.Options;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace JC.Web.SEO.Services;
 
@@ -29,24 +30,25 @@ internal sealed class SitemapUrlAggregator(
     EndpointDataSource endpointDataSource,
     IEnumerable<ISitemapUrlProvider> providers,
     SitemapStartTime startTime,
-    IOptions<SitemapOptions> options,
-    ILogger<SitemapUrlAggregator> logger)
+    ILogger<SitemapUrlAggregator> logger,
+    PageLoader? pageLoader = null)
 {
-    private readonly SitemapOptions _options = options.Value;
-
     /// <summary>
     /// Builds the complete, ordered, de-duplicated URL list for the sitemap.
     /// </summary>
+    /// <param name="options">The options for the request's host.</param>
+    /// <param name="request">The request, whose host decides which routes are listed.</param>
     /// <param name="cancellationToken">Cancellation token for the request.</param>
     /// <returns>All sitemap URLs, ordered deterministically.</returns>
-    public async Task<IReadOnlyList<SitemapUrl>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<SitemapUrl>> GetAllAsync(
+        SitemapOptions options, HttpRequest request, CancellationToken cancellationToken = default)
     {
         var collected = new List<SitemapUrl>();
 
-        if (_options.DiscoverRoutes)
-            collected.AddRange(DiscoverRoutes());
+        if (options.DiscoverRoutes)
+            collected.AddRange(await DiscoverRoutesAsync(options, request));
 
-        collected.AddRange(_options.Urls);
+        collected.AddRange(options.Urls);
 
         foreach (var provider in providers)
         {
@@ -78,24 +80,48 @@ internal sealed class SitemapUrlAggregator(
     /// Finds indexable routes from the application's endpoints, skipping anything parameterised,
     /// excluded by prefix, marked with <see cref="SitemapIgnoreAttribute"/>, or not reachable by GET.
     /// </summary>
-    private IEnumerable<SitemapUrl> DiscoverRoutes()
-        => endpointDataSource.Endpoints
+    private async Task<IEnumerable<SitemapUrl>> DiscoverRoutesAsync(SitemapOptions options, HttpRequest request)
+    {
+        var candidates = endpointDataSource.Endpoints
             .OfType<RouteEndpoint>()
-            .Where(IsDiscoverableEndpoint)
-            .Where(e => e.Metadata.GetMetadata<SitemapIgnoreAttribute>() is null)
+            .Where(e => IsDiscoverableEndpoint(e, options))
             .Where(IsGettable)
-            .Select(e => e.RoutePattern.RawText)
-            .Where(IsIndexablePath)
-            .Select(path => NormalisePath(path!))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(path => new SitemapUrl(path) { LastModified = startTime.StartedUtc });
+            .Where(e => IsServedOnHost(e, request))
+            .Where(e => IsIndexablePath(e.RoutePattern.RawText, options));
 
-    private bool IsDiscoverableEndpoint(RouteEndpoint endpoint)
+        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var endpoint in candidates)
+        {
+            if (!await IsIgnoredAsync(endpoint))
+                paths.Add(NormalisePath(endpoint.RoutePattern.RawText!));
+        }
+
+        return paths.Select(path => new SitemapUrl(path) { LastModified = startTime.StartedUtc });
+    }
+
+    private async Task<bool> IsIgnoredAsync(RouteEndpoint endpoint)
+    {
+        if (endpoint.Metadata.GetMetadata<SitemapIgnoreAttribute>() is not null)
+            return true;
+
+        if (pageLoader is null || endpoint.Metadata.GetMetadata<PageActionDescriptor>() is not { } page)
+            return false;
+
+        // A page's own attributes only become available once it is loaded. Routing shares the cached
+        // result, so this must pass the same metadata as routing does.
+        var loaded = await pageLoader.LoadAsync(page, endpoint.Metadata);
+        return HasIgnoreAttribute(loaded.ModelTypeInfo) || HasIgnoreAttribute(loaded.PageTypeInfo);
+    }
+
+    private static bool HasIgnoreAttribute(Type? type)
+        => type?.IsDefined(typeof(SitemapIgnoreAttribute), inherit: false) == true;
+
+    private static bool IsDiscoverableEndpoint(RouteEndpoint endpoint, SitemapOptions options)
     {
         if (endpoint.Metadata.GetMetadata<PageActionDescriptor>() is not null)
             return true;
 
-        return _options.DiscoverControllers
+        return options.DiscoverControllers
                && endpoint.Metadata.GetMetadata<ControllerActionDescriptor>() is not null;
     }
 
@@ -109,9 +135,17 @@ internal sealed class SitemapUrlAggregator(
         return methods is null || methods.HttpMethods.Contains("GET", StringComparer.OrdinalIgnoreCase);
     }
 
-    private bool IsIndexablePath(string? path)
+    // A route tied to another host would only be a 404 here.
+    private static bool IsServedOnHost(RouteEndpoint endpoint, HttpRequest request)
     {
-        if (string.IsNullOrWhiteSpace(path))
+        var hosts = endpoint.Metadata.GetMetadata<IHostMetadata>()?.Hosts;
+        return hosts is null || hosts.Count == 0 || hosts.Any(host => HostPattern.Matches(host, request));
+    }
+
+    private static bool IsIndexablePath(string? path, SitemapOptions options)
+    {
+        // An empty route is the home page, such as @page "/".
+        if (path is null)
             return false;
 
         // A parameterised route cannot be resolved to a real URL here — those belong to a provider.
@@ -119,7 +153,7 @@ internal sealed class SitemapUrlAggregator(
             return false;
 
         var rooted = path.StartsWith('/') ? path : "/" + path;
-        return !_options.ExcludePrefixes.Any(prefix =>
+        return !options.ExcludePrefixes.Any(prefix =>
             rooted.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
     }
 

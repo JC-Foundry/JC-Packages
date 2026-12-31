@@ -5,6 +5,7 @@ using JC.Web.ClientProfiling.Services;
 using JC.Web.RateLimiting;
 using JC.Web.SEO.Helpers;
 using JC.Web.SEO.Middleware;
+using JC.Web.SEO.Models;
 using JC.Web.SEO.Models.Options;
 using JC.Web.SEO.Services;
 using JC.Web.Security.Helpers;
@@ -400,15 +401,19 @@ public static class ServiceCollectionExtensions
         {
             RateLimitPartitionBy.User =>
                 context.User.Identity?.IsAuthenticated == true
-                    ? context.User.Identity.Name ?? context.Request.Path.ToString()
-                    : context.Request.Path.ToString(),
+                    ? context.User.Identity.Name ?? ResolvePath(context)
+                    : ResolvePath(context),
             RateLimitPartitionBy.Endpoint =>
-                context.Request.Path.ToString(),
+                ResolvePath(context),
             RateLimitPartitionBy.ClientIpAndEndpoint =>
-                $"{ResolveClientIp(context)}:{context.Request.Path}",
+                $"{ResolveClientIp(context)}:{ResolvePath(context)}",
             _ => ResolveClientIp(context)
         };
     }
+
+    // Routing ignores case and a trailing slash, so each spelling of a path would otherwise get its own allowance.
+    private static string ResolvePath(HttpContext context)
+        => context.Request.Path.ToString().TrimEnd('/').ToLowerInvariant();
 
     /// <summary>
     /// Resolves the client IP for rate limit partitioning, honouring
@@ -574,7 +579,7 @@ public static class ServiceCollectionExtensions
         // Lets robots.txt tell whether a sitemap is actually being served.
         services.TryAddSingleton<SitemapMarker>();
 
-        return services;
+        return services.AddSeoHostServices();
     }
 
     /// <summary>
@@ -666,7 +671,7 @@ public static class ServiceCollectionExtensions
         else if (configuration is null)
             services.Configure<SeoMetaOptions>(_ => { });
 
-        return services;
+        return services.AddSeoHostServices();
     }
 
     /// <summary>
@@ -696,6 +701,55 @@ public static class ServiceCollectionExtensions
         services.AddSitemap(configuration, sitemap);
         services.AddRobots(configuration, robots);
         services.AddSeoMeta(configuration, meta);
+
+        return services;
+    }
+
+    /// <summary>
+    /// Gives one host its own SEO settings. It starts from the shared settings registered with
+    /// <see cref="AddSeo"/> and changes only what is set here. Call once per host. Any other host uses the shared settings.
+    /// </summary>
+    /// <param name="services">The service collection to register into.</param>
+    /// <param name="host">The host the application receives, such as <c>shop.example.com</c>, or <c>*.example.com</c> for any subdomain. May include a port. The most specific match wins.</param>
+    /// <param name="baseUrl">The public base URL for this host's sitemap, canonical and image URLs. When null, the shared base URLs apply.</param>
+    /// <param name="sitemap">Optional callback to change <see cref="SitemapOptions"/> for this host.</param>
+    /// <param name="robots">Optional callback to change <see cref="RobotsOptions"/> for this host.</param>
+    /// <param name="meta">Optional callback to change <see cref="SeoMetaOptions"/> for this host.</param>
+    /// <returns>The service collection for chaining.</returns>
+    /// <exception cref="ArgumentException">Thrown if <paramref name="host"/> is blank or is a URL rather than a host.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if the host is already registered.</exception>
+    /// <remarks>
+    /// Lists start with the shared entries, so adding a rule or URL extends them. Clear the list first to replace them.
+    /// </remarks>
+    public static IServiceCollection AddSeoHost(this IServiceCollection services,
+        string host,
+        string? baseUrl = null,
+        Action<SitemapOptions>? sitemap = null,
+        Action<RobotsOptions>? robots = null,
+        Action<SeoMetaOptions>? meta = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(host);
+        if (host.Contains('/'))
+            throw new ArgumentException($"'{host}' must be a host such as 'shop.example.com', without a scheme or path.", nameof(host));
+
+        if (services.Any(d => d.ServiceType == typeof(SeoHostRegistration)
+                              && d.ImplementationInstance is SeoHostRegistration existing
+                              && string.Equals(existing.Host, host, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException($"SEO settings for the host '{host}' are already registered.");
+
+        // A blank base URL means the same as none, so an unset configuration value cannot remove the shared one.
+        services.AddSingleton(new SeoHostRegistration(
+            host, string.IsNullOrWhiteSpace(baseUrl) ? null : baseUrl, sitemap, robots, meta));
+
+        return services.AddSeoHostServices();
+    }
+
+    private static IServiceCollection AddSeoHostServices(this IServiceCollection services)
+    {
+        services.AddOptions();
+        services.AddHttpContextAccessor();
+        services.TryAddSingleton<SeoHostResolver>();
+        services.TryAddScoped<ISeoHostContext, SeoHostContext>();
 
         return services;
     }

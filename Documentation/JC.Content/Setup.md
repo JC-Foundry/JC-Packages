@@ -92,7 +92,7 @@ Default option values:
 | `ContentComparisonOptions.Granularity` | `ComparisonGranularity` | `Word` | Compares word by word |
 | `ContentComparisonOptions.MaxContentLength` | `int` | `0` | No ceiling — both versions are compared in full |
 | `ContentConversionOptions.GithubFlavoured` | `bool` | `true` | Pipe tables, strikethrough, task lists and autolinks |
-| `ContentConversionOptions.AllowRawHtml` | `bool` | `false` | Raw HTML inside Markdown is stripped rather than passed through |
+| `ContentConversionOptions.AllowRawHtml` | `bool` | `false` | Raw HTML inside Markdown is shown as text rather than passed through |
 | `ContentConversionOptions.IncludeLinkUrlsInText` | `bool` | `false` | Plain-text output keeps link text alone, without the destination |
 | `includeImportedProfanityTerms` | `bool` | `true` | The bundled third-party term list loads alongside the curated one |
 
@@ -401,10 +401,10 @@ Registers `ContentConversionOptions` and `ContentConverter`, both as singletons.
 | Property | Type | Default | Access | Description |
 |----------|------|---------|--------|-------------|
 | `GithubFlavoured` | `bool` | `true` | get; set; | Whether GitHub-flavoured Markdown is read and written — pipe tables, strikethrough, task lists and autolinks |
-| `AllowRawHtml` | `bool` | `false` | get; set; | Whether raw HTML embedded in Markdown survives a conversion to HTML |
+| `AllowRawHtml` | `bool` | `false` | get; set; | Whether raw HTML embedded in Markdown survives a conversion to HTML. When off, it is shown as text |
 | `IncludeLinkUrlsInText` | `bool` | `false` | get; set; | Whether a link's destination follows its text when converting HTML to plain text |
 
-**`AllowRawHtml` is a security setting.** Markdown permits raw HTML, so a document from an untrusted author can carry a script tag through unaltered. Left off, that route is removed at the parser. Turned on, the output has to reach `ContentSanitiser` before anything renders it.
+**`AllowRawHtml` is a security setting.** Markdown permits raw HTML, so a document from an untrusted author can carry a script tag through unaltered. Left off, raw HTML is encoded and appears as text. It does not check link or image addresses, so HTML converted from untrusted Markdown must go through `ContentSanitiser` before it is rendered, whether this is on or off.
 
 Turning `GithubFlavoured` off leaves no table syntax for an HTML table to convert into, so one becomes its cell text instead.
 

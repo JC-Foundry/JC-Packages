@@ -987,7 +987,7 @@ Produces readable text with blocks separated and list markers kept. Not tag stri
 
 **Returns:** `string?`, annotated `NotNullIfNotNull(nameof(markdown))`
 
-Raw HTML embedded in the document is stripped unless `AllowRawHtml` is set.
+Raw HTML embedded in the document is encoded and shown as text unless `AllowRawHtml` is set. Link and image addresses are not checked, so pass the result through [`ContentSanitiser`](#contentsanitiser) when the Markdown is untrusted.
 
 #### MarkdownToText(string? markdown)
 

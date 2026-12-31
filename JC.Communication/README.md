@@ -114,7 +114,23 @@ builder.Services.AddEmail<AppDbContext>(builder.Configuration, options =>
 });
 ```
 
-`None` writes nothing, and is the only mode the non-generic `AddEmail` overload permits. The logging modes record recipients, send results and attachment metadata; only `FullLog` stores body content. Attachment metadata — name, type and size — is recorded under every mode, since it never contains the file itself.
+`None` writes nothing, and is the only mode the non-generic `AddEmail` overload permits. The logging modes record recipients, send results and attachment metadata; only `FullLog` stores body content, apart from failed emails waiting for a retry. Attachment metadata — name, type and size — is recorded under every mode, since it never contains the file itself.
+
+### Email retries
+
+Retry failed emails automatically, on demand, or both. Works with every provider:
+
+```csharp
+builder.Services.AddEmail<AppDbContext>(builder.Configuration, options =>
+{
+    options.Retry.AutoRetriesEnabled = true;
+    options.Retry.InitiateRetryAllowed = true;
+});
+
+builder.Services.AddHangfireJob<EmailRetryJob>(o => o.Cron = "*/15 * * * *");
+```
+
+A retry needs the email's body, so failed emails keep theirs until they are sent or can no longer be retried. Emails with attachments cannot be retried.
 
 ### Notifications
 
@@ -164,6 +180,7 @@ builder.Services.AddHangfireJob<EmailLogCleanupJob<AppDbContext>>(o => o.Cron = 
 | `EmailOptions.LoggingMode` | Set per application; `None` is required by the non-generic overload |
 | `EmailOptions.TimeoutMs` | 30,000 |
 | `EmailOptions.MaxTotalAttachmentBytes` | 18 MB |
+| `EmailOptions.Retry` | Off. When on: 3 retries within 24 hours, unsent bodies kept for 7 days |
 | `NotificationOptions.CacheDurationHours` | Validated to 1–72 |
 | Notification and messaging services | Scoped |
 | Email service | Scoped, one implementation selected by provider |

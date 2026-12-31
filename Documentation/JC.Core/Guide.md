@@ -251,9 +251,21 @@ public class TransferService(IRepositoryManager repositoryManager)
 }
 ```
 
-`CommitTransactionAsync` calls `SaveChangesAsync` internally before committing, so you don't need to save manually. `RollbackTransactionAsync` discards all pending changes.
+`CommitTransactionAsync` calls `SaveChangesAsync` internally before committing, so you don't need to save manually. `RollbackTransactionAsync` discards every change waiting to be saved on that context.
 
-**Nuance:** Only one transaction can be active at a time per `IRepositoryManager` instance. Calling `BeginTransactionAsync` while a transaction is already open does not throw or start a second one — it returns the transaction already in progress. Calling `CommitTransactionAsync` or `RollbackTransactionAsync` without an active transaction throws `InvalidOperationException`.
+**Nuance:** That includes changes made before the transaction began. Committing would have saved those too, so save them first if they must survive a rollback. A warning is logged when any are dropped.
+
+**Nuance:** After a rollback, entities loaded earlier are no longer tracked. Load them again before changing them, or pass them to `UpdateAsync`. Changing one and calling `SaveChangesAsync` saves nothing.
+
+**Nuance:** Only one transaction can be active at a time per `IRepositoryManager` instance. If a service that uses a transaction calls another that does too, they share it:
+
+- An inner commit saves its changes. Only the outermost commit makes them permanent.
+- An inner rollback cancels the whole transaction. The outer `CommitTransactionAsync` then throws, so roll back in the outer `catch` as usual.
+- Every `BeginTransactionAsync` needs its own commit or rollback. If one is missing, nothing is saved and a warning is logged when the manager is disposed.
+
+This includes package services. Sending an email inside a transaction writes its log to that transaction, so a rollback removes the log even though the email was sent.
+
+**Nuance:** Calling `CommitTransactionAsync` or `RollbackTransactionAsync` without an active transaction throws `InvalidOperationException`.
 
 ## Multiple DbContexts
 
@@ -613,6 +625,16 @@ For **Update**, **SoftDelete**, **Delete**, and **Restore** actions, `ActionData
 {"Price": {"From": 9.99, "To": 12.99}, "LastModifiedById": {"From": "user-1", "To": "user-2"}}
 ```
 
+Secret values appear as `[redacted]`, so you can see that one changed but not what it was:
+
+```json
+{"SecretKey": {"From": "[redacted]", "To": "[redacted]"}}
+```
+
+See [Setup — Keeping secrets out of the audit trail](Setup.md#keeping-secrets-out-of-the-audit-trail).
+
+**Nuance:** redaction applies when an entry is written. Entries already in the table keep their values. The primary key is always recorded in `EntityKey`, so never use a secret as a key.
+
 **Nuance:** If JSON serialisation fails for an entity (e.g. circular references), `ActionData` is set to `null` rather than throwing. The audit entry is still created — you just won't have the change data.
 
 ### Reading EntityKey
@@ -715,7 +737,7 @@ Implementations should contain only the job's work. Looping, error handling, and
 
 #### AuditCleanupJob
 
-`AuditCleanupJob<TContext>` deletes audit entries in `TContext`'s database older than the configured retention period. When `RetentionRecordsPerTable` is enabled (the default), the job groups audit entries by table name and ensures each table retains at least `MinimumRetentionRecords` entries. When disabled, the minimum is applied globally across all tables. Processes in configurable chunks to limit the blast radius of each execution. A non-generic `AuditCleanupJob` is also provided that targets your default context.
+`AuditCleanupJob<TContext>` deletes audit entries in `TContext`'s database older than the configured retention period. When `RetentionRecordsPerTable` is enabled (the default), the newest `MinimumRetentionRecords` expired entries are kept for each table. When disabled, that number is kept across all tables together. The rest are deleted oldest first, up to `AuditCleanupChunkingValue` per run. A non-generic `AuditCleanupJob` is also provided that targets your default context.
 
 #### SoftDeleteCleanupJob
 

@@ -18,7 +18,7 @@ namespace JC.Web.SEO.Middleware;
 /// </remarks>
 public class SitemapMiddleware(RequestDelegate next, IOptions<SitemapOptions> options)
 {
-    private readonly SitemapOptions _options = options.Value;
+    private readonly SitemapOptions _sharedOptions = options.Value;
 
     /// <summary>
     /// Serves the sitemap when the request path matches, otherwise passes the request along.
@@ -33,8 +33,9 @@ public class SitemapMiddleware(RequestDelegate next, IOptions<SitemapOptions> op
             return;
         }
 
-        var chunkIndex = ResolveChunkIndex(path);
-        var isRoot = string.Equals(path, _options.Path, StringComparison.OrdinalIgnoreCase);
+        var options = context.RequestServices.GetService<SeoHostResolver>()?.Find(context.Request)?.Sitemap ?? _sharedOptions;
+        var chunkIndex = ResolveChunkIndex(path, options);
+        var isRoot = string.Equals(path, options.Path, StringComparison.OrdinalIgnoreCase);
 
         if (!isRoot && chunkIndex is null)
         {
@@ -48,9 +49,9 @@ public class SitemapMiddleware(RequestDelegate next, IOptions<SitemapOptions> op
         var aggregator = context.RequestServices.GetRequiredService<SitemapUrlAggregator>();
         var startTime = context.RequestServices.GetRequiredService<SitemapStartTime>();
 
-        var urls = await aggregator.GetAllAsync(context.RequestAborted);
-        var baseUrl = ResolveBaseUrl(context);
-        var maxPerFile = Math.Max(1, _options.MaxUrlsPerFile);
+        var urls = await aggregator.GetAllAsync(options, context.Request, context.RequestAborted);
+        var baseUrl = ResolveBaseUrl(context, options);
+        var maxPerFile = Math.Max(1, options.MaxUrlsPerFile);
         var fileCount = (int)Math.Ceiling(urls.Count / (double)maxPerFile);
 
         string xml;
@@ -61,7 +62,7 @@ public class SitemapMiddleware(RequestDelegate next, IOptions<SitemapOptions> op
             // would only cost crawlers an extra round trip.
             xml = fileCount <= 1
                 ? SitemapXmlWriter.WriteUrlSet(urls, baseUrl)
-                : SitemapXmlWriter.WriteIndex(fileCount, baseUrl, _options.Path, startTime.StartedUtc);
+                : SitemapXmlWriter.WriteIndex(fileCount, baseUrl, options.Path, startTime.StartedUtc);
         }
         else if (chunkIndex is { } index && index >= 1 && index <= fileCount)
         {
@@ -75,16 +76,16 @@ public class SitemapMiddleware(RequestDelegate next, IOptions<SitemapOptions> op
             return;
         }
 
-        await WriteResponse(context, xml);
+        await WriteResponse(context, xml, options);
     }
 
-    private async Task WriteResponse(HttpContext context, string xml)
+    private static async Task WriteResponse(HttpContext context, string xml, SitemapOptions options)
     {
         context.Response.ContentType = "application/xml; charset=utf-8";
 
-        if (_options.ClientCacheDuration > TimeSpan.Zero)
+        if (options.ClientCacheDuration > TimeSpan.Zero)
             context.Response.Headers.CacheControl =
-                $"public, max-age={(int)_options.ClientCacheDuration.TotalSeconds}";
+                $"public, max-age={(int)options.ClientCacheDuration.TotalSeconds}";
 
         await context.Response.WriteAsync(xml, context.RequestAborted);
     }
@@ -92,12 +93,12 @@ public class SitemapMiddleware(RequestDelegate next, IOptions<SitemapOptions> op
     /// <summary>
     /// Returns the 1-based file number when the path is a numbered sitemap, otherwise null.
     /// </summary>
-    private int? ResolveChunkIndex(string path)
+    private static int? ResolveChunkIndex(string path, SitemapOptions options)
     {
-        var extension = Path.GetExtension(_options.Path);
+        var extension = Path.GetExtension(options.Path);
         var prefix = string.IsNullOrEmpty(extension)
-            ? _options.Path + "-"
-            : _options.Path[..^extension.Length] + "-";
+            ? options.Path + "-"
+            : options.Path[..^extension.Length] + "-";
 
         if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
             || !path.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
@@ -115,8 +116,8 @@ public class SitemapMiddleware(RequestDelegate next, IOptions<SitemapOptions> op
     /// proxy it reports the internal host unless forwarded headers are configured, which would
     /// fill the sitemap with URLs no crawler can reach.
     /// </summary>
-    private string ResolveBaseUrl(HttpContext context)
-        => !string.IsNullOrWhiteSpace(_options.BaseUrl)
-            ? _options.BaseUrl.TrimEnd('/')
+    private static string ResolveBaseUrl(HttpContext context, SitemapOptions options)
+        => !string.IsNullOrWhiteSpace(options.BaseUrl)
+            ? options.BaseUrl.TrimEnd('/')
             : $"{context.Request.Scheme}://{context.Request.Host}";
 }

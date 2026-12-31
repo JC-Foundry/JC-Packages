@@ -55,7 +55,7 @@ builder.Services.AddSqlServerDatabase<AppDbContext>(builder.Configuration, migra
 | Migrations assembly | *required* — the assembly name containing your EF Core migrations |
 | Provider-specific options | None applied beyond the migrations assembly |
 | Health check | Not registered |
-| MySQL server version | Auto-detected from the connection string (MySQL only) |
+| MySQL server version | Detected on first use, then kept until restart (MySQL only) |
 
 The method registers your `DbContext` with `AddDbContext<TContext>`, configured with the appropriate provider and migrations assembly. It does not register JC.Core services — call `AddCore<TContext>()` separately.
 

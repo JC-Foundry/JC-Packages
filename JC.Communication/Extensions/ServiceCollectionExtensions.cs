@@ -123,8 +123,11 @@ public static class ServiceCollectionExtensions
         IConfiguration configuration,
         EmailOptions options)
     {
+        ValidateRetryOptions(options);
+
         // Logging (always required as it is injected)
         services.TryAddScoped<EmailLogService>();
+        services.TryAddScoped<EmailRetryService>();
         
         services.TryAddSingleton<DefaultEmailBranding>(_ => new DefaultEmailBranding(options.DefaultBranding));
         
@@ -186,6 +189,24 @@ public static class ServiceCollectionExtensions
     
     
     
+    /// <summary>
+    /// Validates the retry settings. Retries read from the email log, so logging must be on.
+    /// </summary>
+    /// <param name="options">The email options to validate.</param>
+    /// <exception cref="InvalidOperationException">Thrown if retries are on without logging, or a limit is out of range.</exception>
+    private static void ValidateRetryOptions(EmailOptions options)
+    {
+        var retry = options.Retry;
+        if (!retry.RetriesEnabled)
+            return;
+
+        if (options.LoggingMode == EmailLoggingMode.None)
+            throw new InvalidOperationException("Email retries need logging. Set EmailOptions.LoggingMode to ExcludeContent or FullLog.");
+
+        if (retry.MaxRetries < 0 || retry.AutoRetryMaxAge <= TimeSpan.Zero || retry.ContentRetentionDays < 1)
+            throw new InvalidOperationException("EmailOptions.Retry needs a MaxRetries of 0 or more, an AutoRetryMaxAge above zero and a ContentRetentionDays of 1 or more.");
+    }
+
     /// <summary>
     /// Validates that at least one of the specified configuration keys has a non-empty value.
     /// Used for flexible secret resolution where multiple key names are supported (e.g. Password, ApiKey, Secret).

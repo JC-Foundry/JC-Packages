@@ -2,7 +2,7 @@
 
 Complete reference for the public types in JC.Web's SEO area. See [Setup](SEO-Setup.md) for registration and [Guide](SEO-Guide.md) for usage.
 
-> **Note:** Registration extensions (`AddSeo`, `AddSitemap`, `AddSitemapProvider`, `AddRobots`, `AddSeoMeta`, `UseSeo`, `UseSitemap`, `UseRobots`) and the options classes they configure (`SitemapOptions`, `RobotsOptions`, `SeoMetaOptions`) are documented in [Setup](SEO-Setup.md), not here.
+> **Note:** Registration extensions (`AddSeo`, `AddSitemap`, `AddSitemapProvider`, `AddRobots`, `AddSeoMeta`, `AddSeoHost`, `UseSeo`, `UseSitemap`, `UseRobots`) and the options classes they configure (`SitemapOptions`, `RobotsOptions`, `SeoMetaOptions`) are documented in [Setup](SEO-Setup.md), not here.
 
 # Models
 
@@ -58,7 +58,7 @@ Within a rendered group, `Allow` lines are written before `Disallow` lines, foll
 
 **Namespace:** `JC.Web.SEO.Models`
 
-Excludes a Razor Page model or controller from sitemap route discovery. Sealed, extends `Attribute`, declares no members.
+Excludes a Razor Page or controller from sitemap route discovery. Goes on the page model or controller, or on a page without a model through `@attribute [SitemapIgnore]`. Sealed, extends `Attribute`, declares no members.
 
 Declared as `[AttributeUsage(AttributeTargets.Class, Inherited = false)]` — it applies to classes only, and a derived page model does not inherit it from its base.
 
@@ -109,6 +109,21 @@ No in-package implementation exists; this is the extension point applications im
 Returns the URLs this provider contributes. Return an empty sequence rather than null when there are none — the result is enumerated directly.
 
 Results are not cached. Every request that reaches the sitemap path re-runs every provider.
+
+---
+
+## ISeoHostContext
+
+**Namespace:** `JC.Web.SEO.Services`
+
+The current request's host and the SEO settings that apply to it. Registered scoped by `AddSitemap`, `AddSeoMeta`, `AddSeo` and `AddSeoHost`.
+
+### Properties
+
+| Property | Type | Default | Access | Description |
+|----------|------|---------|--------|-------------|
+| `Host` | `string` | — | get | The host the application received, without a port. Empty outside a request. |
+| `Meta` | `SeoMetaOptions` | — | get | The meta defaults registered for this host with `AddSeoHost`, or the shared ones when it has none or there is no request. |
 
 ---
 
@@ -410,7 +425,7 @@ A price offer attached to a `ProductSchema`. Sealed, extends `SchemaObject`. `Ty
 
 Serves the sitemap at the configured path, splitting into numbered files behind an index once the URL count exceeds `SitemapOptions.MaxUrlsPerFile`. Registered by `UseSitemap`.
 
-Constructor takes `RequestDelegate` and `IOptions<SitemapOptions>`.
+Constructor takes `RequestDelegate` and `IOptions<SitemapOptions>`, the shared options. A host registered with `AddSeoHost` uses its own instead.
 
 ### Methods
 
@@ -428,6 +443,8 @@ For a matching request it resolves the URL aggregator and the recorded start tim
 
 Responses are written as `application/xml; charset=utf-8`, with a `Cache-Control: public, max-age` header when `ClientCacheDuration` is greater than zero.
 
+Discovered routes tied to a different host are left out.
+
 The base URL is `SitemapOptions.BaseUrl` when set, otherwise the request's scheme and host.
 
 Must be registered before `BotFilterMiddleware`, which blocks detected crawlers and would otherwise return 403 to the search engines the sitemap exists for.
@@ -440,7 +457,7 @@ Must be registered before `BotFilterMiddleware`, which blocks detected crawlers 
 
 Serves robots.txt at the configured path. Registered by `UseRobots`.
 
-Constructor takes `RequestDelegate`, `IOptions<RobotsOptions>` and `IOptions<SitemapOptions>` — the sitemap options are read to build the `Sitemap:` directive, which is why `AddRobots` registers them even when `AddSitemap` was never called.
+Constructor takes `RequestDelegate`, `IOptions<RobotsOptions>` and `IOptions<SitemapOptions>` — the sitemap options are read to build the `Sitemap:` directive, which is why `AddRobots` registers them even when `AddSitemap` was never called. Both are the shared options. A host registered with `AddSeoHost` uses its own instead.
 
 ### Methods
 
@@ -472,7 +489,7 @@ Requires `@addTagHelper *, JC.Web` in `_ViewImports.cshtml`. Without it Razor em
 
 **Tag:** `<seo-meta>` — **Structure:** `TagStructure.WithoutEndTag`
 
-Renders a page's SEO head content. Place inside `<head>`. Takes `IOptions<SeoMetaOptions>` by constructor injection.
+Renders a page's SEO head content. Place inside `<head>`. Takes the shared `IOptions<SeoMetaOptions>` by constructor injection. A host registered with `AddSeoHost` uses its own instead.
 
 For JSON-LD structured data use `SeoBuilder` directly — a tag helper attribute is a poor fit for a nested object graph.
 
@@ -488,6 +505,7 @@ For JSON-LD structured data use `SeoBuilder` directly — a tag helper attribute
 | `TwitterCard` | `string?` | `null` | get; set; | The Twitter card type. Inferred from the presence of an image when omitted. HTML attribute: `twitter-card`. |
 | `Index` | `bool?` | `null` | get; set; | Whether the page may be indexed. Falls back to the configured default. HTML attribute: `index`. |
 | `Follow` | `bool?` | `null` | get; set; | Whether links may be followed. Falls back to the configured default. HTML attribute: `follow`. |
+| `ViewContext` | `ViewContext?` | `null` | get; set; | The view being rendered, which gives the request's host. Set by the framework, and not an HTML attribute. When null, the shared options apply. |
 
 ### Methods
 
@@ -495,7 +513,7 @@ For JSON-LD structured data use `SeoBuilder` directly — a tag helper attribute
 
 **Returns:** `void`
 
-Constructs a `SeoBuilder` from the injected options and applies each attribute that was supplied and is not whitespace, leaving the rest to the configured defaults. The robots directives are applied only when `Index` or `Follow` was set, though `SeoBuilder` emits a `robots` tag either way from the configured defaults.
+Constructs a `SeoBuilder` from the options for the request's host and applies each attribute that was supplied and is not whitespace, leaving the rest to the configured defaults. The robots directives are applied only when `Index` or `Follow` was set, though `SeoBuilder` emits a `robots` tag either way from the configured defaults.
 
 Suppresses its own tag name and writes the built markup as the element's content, so `<seo-meta>` leaves no wrapper element in the output.
 

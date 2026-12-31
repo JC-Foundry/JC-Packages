@@ -1,6 +1,7 @@
 using JC.Web.SEO.Models.Options;
 using JC.Web.SEO.Services;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace JC.Web.SEO.Middleware;
@@ -18,8 +19,8 @@ public class RobotsMiddleware(
     IOptions<RobotsOptions> options,
     IOptions<SitemapOptions> sitemapOptions)
 {
-    private readonly RobotsOptions _options = options.Value;
-    private readonly SitemapOptions _sitemapOptions = sitemapOptions.Value;
+    private readonly RobotsOptions _sharedOptions = options.Value;
+    private readonly SitemapOptions _sharedSitemapOptions = sitemapOptions.Value;
 
     /// <summary>
     /// Serves robots.txt when the request path matches, otherwise passes the request along.
@@ -28,14 +29,18 @@ public class RobotsMiddleware(
     {
         var path = context.Request.Path.Value;
 
+        var host = context.RequestServices.GetService<SeoHostResolver>()?.Find(context.Request);
+        var options = host?.Robots ?? _sharedOptions;
+
         if (!HttpMethods.IsGet(context.Request.Method)
-            || !string.Equals(path, _options.Path, StringComparison.OrdinalIgnoreCase))
+            || !string.Equals(path, options.Path, StringComparison.OrdinalIgnoreCase))
         {
             await next(context);
             return;
         }
 
-        var content = RobotsTxtWriter.Write(_options, ResolveSitemapUrl(context));
+        var content = RobotsTxtWriter.Write(
+            options, ResolveSitemapUrl(context, options, host?.Sitemap ?? _sharedSitemapOptions));
 
         context.Response.ContentType = "text/plain; charset=utf-8";
         await context.Response.WriteAsync(content, context.RequestAborted);
@@ -44,12 +49,12 @@ public class RobotsMiddleware(
     /// <summary>
     /// Resolves the sitemap URL to advertise, or null when there is nothing to advertise.
     /// </summary>
-    private string? ResolveSitemapUrl(HttpContext context)
+    private static string? ResolveSitemapUrl(HttpContext context, RobotsOptions options, SitemapOptions sitemapOptions)
     {
-        if (!string.IsNullOrWhiteSpace(_options.SitemapUrl))
-            return _options.SitemapUrl;
+        if (!string.IsNullOrWhiteSpace(options.SitemapUrl))
+            return options.SitemapUrl;
 
-        if (!_options.IncludeSitemapDirective)
+        if (!options.IncludeSitemapDirective)
             return null;
 
         // SitemapMarker is only registered by AddSitemap, so its absence means nothing is serving
@@ -57,11 +62,11 @@ public class RobotsMiddleware(
         if (context.RequestServices.GetService(typeof(SitemapMarker)) is null)
             return null;
 
-        var baseUrl = !string.IsNullOrWhiteSpace(_sitemapOptions.BaseUrl)
-            ? _sitemapOptions.BaseUrl.TrimEnd('/')
+        var baseUrl = !string.IsNullOrWhiteSpace(sitemapOptions.BaseUrl)
+            ? sitemapOptions.BaseUrl.TrimEnd('/')
             : $"{context.Request.Scheme}://{context.Request.Host}";
 
-        return $"{baseUrl}/{_sitemapOptions.Path.TrimStart('/')}";
+        return $"{baseUrl}/{sitemapOptions.Path.TrimStart('/')}";
     }
 }
 

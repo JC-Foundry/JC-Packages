@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using JC.CLI.Services;
 using Xunit;
+// ReSharper disable RedundantArgumentDefaultValue
 
 namespace JC.CLI.Tests;
 

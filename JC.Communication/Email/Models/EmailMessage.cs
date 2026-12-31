@@ -210,6 +210,33 @@ public sealed class EmailMessage
         return string.IsNullOrEmpty(errors) ? null : errors;
     }
 
+    /// <summary>
+    /// Whether this is a retry of a logged email. <c>EmailRetryService</c> records those itself.
+    /// </summary>
+    internal bool IsRetry { get; private init; }
+
+    /// <summary>
+    /// Rebuilds a logged email so it can be sent again, or returns null when it has no sender or recipient.
+    /// </summary>
+    internal static EmailMessage? FromLog(EmailLog log, EmailContentLog content)
+    {
+        var to = Recipients(RecipientLogType.To);
+        if (string.IsNullOrWhiteSpace(log.FromAddress) || to.Count == 0)
+            return null;
+
+        return new EmailMessage(log.FromAddress, content.HtmlBody, content.PlainBody, log.Subject,
+            to, Recipients(RecipientLogType.Cc), Recipients(RecipientLogType.Bcc))
+        {
+            IsRetry = true
+        };
+
+        List<EmailRecipient> Recipients(RecipientLogType type)
+            => log.EmailRecipientLogs
+                .Where(r => r.RecipientLogType == type)
+                .Select(r => new EmailRecipient(r.Address, r.DisplayName))
+                .ToList();
+    }
+
     private string AppendError(string errors, string err)
     {
         if(!string.IsNullOrEmpty(errors)) errors += Environment.NewLine;

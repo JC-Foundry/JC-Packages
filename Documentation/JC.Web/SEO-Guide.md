@@ -30,7 +30,7 @@ The merged list is de-duplicated by location, compared case-insensitively, then 
 /_framework/blazor.js   // matches the /_ excluded prefix
 ```
 
-A route is skipped when it is parameterised, matches an excluded prefix, carries `[SitemapIgnore]`, or is not reachable by `GET`. Endpoints that declare no HTTP methods at all count as gettable, since they answer any verb.
+A route is skipped when it is parameterised, matches an excluded prefix, carries `[SitemapIgnore]`, is tied to a different host, or is not reachable by `GET`. Endpoints that declare no HTTP methods at all count as gettable, since they answer any verb.
 
 **Nuance:** `/Index` collapses onto its parent directory, because Razor Pages serves the same content at both. Emitting the pair would hand crawlers two URLs for identical content — the definition of a duplicate-content problem.
 
@@ -45,6 +45,15 @@ public class AdminDashboardModel : PageModel
     public void OnGet() { }
 }
 ```
+
+For a page without a model, use the `@attribute` directive:
+
+```cshtml
+@page
+@attribute [SitemapIgnore]
+```
+
+Its namespace is `JC.Web.SEO.Models`.
 
 Or exclude a whole area by prefix, which is cheaper than attributing every page under it:
 
@@ -406,6 +415,67 @@ new SeoBuilder(options).JsonLd(new
 **Nuance:** the anonymous form gets no help with `@context` or `@type` — camel-casing will not turn `context` into `@context`. Deriving from `SchemaObject` is the safer route unless you are shaping the payload deliberately.
 
 **Nuance:** JSON-LD is serialised with the **default** encoder, not the relaxed one. That matters: the relaxed encoder leaves `<` unescaped, so a `</script>` sequence in any database-sourced field — a product name, an article headline — would close the script element and execute whatever followed. The default encoder escapes it, so the payload cannot break out. This is worth knowing if you ever consider swapping the serialiser.
+
+## Serving several hosts
+
+Register each host with [`AddSeoHost`](SEO-Setup.md#addseohost--settings-per-host). The sitemap, robots.txt and `<seo-meta>` then use the settings for the host being requested.
+
+### Hosts with their own pages
+
+Routes tied to a host are only listed in that host's sitemap. Routes that are not are listed on every host. For example, to tie an area's pages to a host:
+
+```csharp
+builder.Services.AddRazorPages(options =>
+    options.Conventions.AddAreaFolderRouteModelConvention("Shop", "/", model =>
+    {
+        foreach (var selector in model.Selectors)
+            selector.EndpointMetadata.Add(new HostAttribute("shop.example.com"));
+    }));
+```
+
+`RequireHost` on the mapped endpoints works too, as does `[Host]` on a controller.
+
+**Nuance:** `[Host]` on a page model has no effect here. Razor Pages reads a page model's attributes only once the page has been matched, which is too late to choose the host.
+
+This applies whether or not the host is registered with `AddSeoHost`. **It only affects discovery:** explicit entries and provider results are always included, so filter those yourself.
+
+### Hosts that share pages
+
+Each host can have its own site name, description, image and robots rules for the same pages. Decide which address search engines should treat as the original:
+
+```csharp
+// Each host is a site in its own right: canonical URLs use its own address
+builder.Services.AddSeoHost("uk.example.com", "https://uk.example.com");
+
+// The host is a copy: canonical URLs point to the main site
+builder.Services.AddSeoHost("partner.example.com", "https://partner.example.com",
+    meta: options => options.BaseUrl = "https://www.example.com");
+```
+
+**Nuance:** identical pages with different canonical URLs are duplicate content, and a search engine picks one for itself. Point the copies at the main site unless the content really differs.
+
+**Nuance:** `<seo-meta>` only writes a canonical URL when the page supplies one.
+
+### Providers and code
+
+Inject `ISeoHostContext` for the current host and its meta settings:
+
+```csharp
+public class ProjectSitemapProvider(AppDbContext db, ISeoHostContext seoHost) : ISitemapUrlProvider
+{
+    public async Task<IEnumerable<SitemapUrl>> GetUrlsAsync(CancellationToken cancellationToken = default)
+        => await db.Projects
+            .Where(p => p.Host == seoHost.Host)
+            .Select(p => new SitemapUrl($"/project/{p.Slug}"))
+            .ToListAsync(cancellationToken);
+}
+```
+
+```csharp
+var head = new SeoBuilder(seoHost.Meta).Title(project.Name).Build();
+```
+
+**Nuance:** `IOptions<SeoMetaOptions>` always holds the shared settings. Use `ISeoHostContext.Meta` wherever the host matters.
 
 ## Pipeline ordering
 

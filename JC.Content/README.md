@@ -79,7 +79,7 @@ var text = converter.HtmlToText(html);
 
 HTML is the hub, so plain-text output reads the same whichever format it came from. Conversion is structural rather than cosmetic: an element with no equivalent in the target format loses its markup and keeps its content, so the result is a document in that format rather than one format wrapped inside another.
 
-Raw HTML inside Markdown is stripped by default, at the parser, rather than relying on a later sanitise.
+Raw HTML inside Markdown is shown as text by default. Link and image addresses are not checked, so always pass HTML converted from untrusted Markdown through `ContentSanitiser` before rendering it.
 
 ### HTML sanitisation
 
@@ -119,7 +119,7 @@ var response = content.NormaliseModerateAndConvert(markdown, settings);
 | Inside-word matches | Reported, capped in Low confidence, and unable to block at any level |
 | Comparison granularity | `Word` |
 | Content ceilings | **None** — moderation and comparison read everything given to them |
-| Markdown flavour | GitHub-flavoured, with raw HTML stripped |
+| Markdown flavour | GitHub-flavoured, with raw HTML shown as text |
 | Sanitiser policy | `RichText` — and the sanitiser is not registered in DI |
 | Configuration | None. No configuration keys, no database, no middleware |
 

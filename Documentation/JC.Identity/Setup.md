@@ -99,6 +99,7 @@ Called with no arguments, `AddIdentity` gives you:
 | Login path | `/Identity/Account/Login` |
 | Logout path | `/Identity/Account/Logout` |
 | Access denied path | `/Identity/Account/AccessDenied` |
+| Sign-in re-check | Every minute |
 | `IUserInfo` implementation | `UserInfo` (built-in) |
 | `IUserInfo.Authority` | `IdentityAuthority.Local` once authenticated, `None` otherwise |
 | Claim types read | ASP.NET Identity's own, copied from `IdentityOptions.ClaimsIdentity` |
@@ -175,6 +176,17 @@ There is no `configureProjection` parameter here — JC.Identity fills `Identity
 | `AccessDeniedPath` | `string` | `/Identity/Account/AccessDenied` | Where users are redirected on 403 |
 
 This is ASP.NET Core's own options type, applied through `ConfigureApplicationCookie` — every property on it is available, not only the three JC.Identity sets by default.
+
+#### How often sign-ins are re-checked
+
+`AddIdentity` re-checks each signed-in user against the database every minute, when they make a request. ASP.NET Core Identity's own default is 30 minutes. To change it, configure the interval **after** `AddIdentity`:
+
+```csharp
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.FromMinutes(5));
+```
+
+A shorter interval applies account changes sooner, at the cost of more database reads. This covers the cookies ASP.NET Core Identity sets up. A cookie scheme you add yourself is not re-checked unless you set that up. `AddIdentityServices` leaves the interval alone.
 
 ### Claim types and authority
 
