@@ -3,13 +3,21 @@
 Release notes for JC-Packages **major** versions. Each major release introduces breaking changes and includes a migration guide.
 See minor and patch releases below.
 
-| Version             | Date           | Summary                                                                                                                                                                                                     |
-|---------------------|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [v8.0.0](v8.0.0.md) | 4 December 2026 | Every package retargeted from net9.0 to net10.0 and net11.0; JC.MySql moves from Pomelo to Microting.EntityFrameworkCore.MySql, its successor, with no API change; JC.SqlServer.Hangfire references `Microsoft.Data.SqlClient` again |
-| [v7.0.0](v7.0.0.md) | 25 August 2026 | JC.Identity.Shared updated with new IdentityMiddlewareOptions implementation. Adds the ability to create rule sets so that Identity Middleware fires on specific configured rule sets matching a condition. |
-| [v6.0.0](v6.0.0.md) | 11 August 2026 | New JC.Tenancy, JC.Identity.Shared and JC.Identity.Shared.Web packages; tenant filtering becomes opt-in per DbContext; UI framework abstraction and SEO in JC.Web; email attachments                        |
-| [v5.0.0](v5.0.0.md) | 17 July 2026   | `IMultiTenancy` and `Tenant` move from JC.Identity to JC.Core, so any package can be tenant-scoped; new JC.FileStorage and JC.FileStorage.Web packages                                                      |
-| [v4.0.0](v4.0.0.md) | 4 July 2026    | Multi-DbContext support in the repository layer; context-aware background jobs                                                                                                                              |
+| Version | Status | Date | Summary |
+|---------|--------|------|---------|
+| [v8.0.0](v8.0.0.md) | Supported | 4 December 2026 | Every package retargeted from net9.0 to net10.0 and net11.0; JC.MySql moves from Pomelo to Microting.EntityFrameworkCore.MySql, its successor, with no API change; JC.SqlServer.Hangfire references `Microsoft.Data.SqlClient` again |
+| [v7.0.0](../Archive/Release-Notes/v7.0.0.md) | Unsupported | 25 August 2026 | JC.Identity.Shared updated with new IdentityMiddlewareOptions implementation. Adds the ability to create rule sets so that Identity Middleware fires on specific configured rule sets matching a condition. |
+| [v6.0.0](../Archive/Release-Notes/v6.0.0.md) | Unsupported | 11 August 2026 | New JC.Tenancy, JC.Identity.Shared and JC.Identity.Shared.Web packages; tenant filtering becomes opt-in per DbContext; UI framework abstraction and SEO in JC.Web; email attachments |
+| [v5.0.0](../Archive/Release-Notes/v5.0.0.md) | Unsupported | 17 July 2026 | `IMultiTenancy` and `Tenant` move from JC.Identity to JC.Core, so any package can be tenant-scoped; new JC.FileStorage and JC.FileStorage.Web packages |
+| [v4.0.0](../Archive/Release-Notes/v4.0.0.md) | Unsupported | 4 July 2026 | Multi-DbContext support in the repository layer; context-aware background jobs |
+
+| Status | Meaning |
+|--------|---------|
+| Supported | The current major version. Receives features, fixes and security updates |
+| Retired | Superseded, but its .NET versions and dependencies are still supported. Receives security updates only, such as when a dependency has a known vulnerability |
+| Unsupported | End of life: its .NET versions or dependencies are no longer supported. Receives nothing |
+
+Minor and patch versions have the status of their major version. Notes for unsupported versions are archived, and are not included in the packages.
 
 
 **Note**: minor and patch releases were not documented here until version 6 (v6.0.0).
@@ -32,13 +40,13 @@ See minor and patch releases below.
 
 | Version                  | Date             | Summary                                                                                                                                                                                                                 |
 |--------------------------|------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [7.1.0](Minor/v7.1.0.md) | 4 September 2026 | New JC.CAP package, single sign-on against CAP as the second identity authority; account-rule redirects carry a return URL; `RoleRecord` replaces the role tuple in `SystemRoles.GetAllRoles`; `LocalUrlHelper` in JC.Core |
+| [7.1.0](../Archive/Release-Notes/Minor/v7.1.0.md) | 4 September 2026 | New JC.CAP package, single sign-on against CAP as the second identity authority; account-rule redirects carry a return URL; `RoleRecord` replaces the role tuple in `SystemRoles.GetAllRoles`; `LocalUrlHelper` in JC.Core |
 
 ### v6.x.x
 
 | Version                  | Date           | Summary                                                                                                                                                                    |
 |--------------------------|----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [6.1.0](Minor/v6.1.0.md) | 19 August 2026 | New JC.Content package — moderation, diffing, conversion, sanitisation and normalisation; read-only static files in JC.FileStorage; `ContentSanitiser` moves out of JC.Web |
+| [6.1.0](../Archive/Release-Notes/Minor/v6.1.0.md) | 19 August 2026 | New JC.Content package — moderation, diffing, conversion, sanitisation and normalisation; read-only static files in JC.FileStorage; `ContentSanitiser` moves out of JC.Web |
 
 
 ---
@@ -58,6 +66,7 @@ See minor and patch releases below.
 
 | Version | Packages | Date             | Summary |
 |---------|----------|------------------|---------|
+| –       | JC.CLI | 31 December 2026 | 1.1.1 still finds the newest release notes when older ones have been archived, and links to upgrade steps in one place that does not move. |
 | –       | JC.CLI | 30 December 2026 | 1.1.0 adds `dotnet jc update`, which moves an application's JC packages to newer versions together, then restores and syncs the guides. See [Update the packages](../../JC.CLI/README.md#update-the-packages). |
 | 8.2.2   | Global, JC.SqlServer.Hangfire, JC.CLI | 30 December 2026 | Every package includes the suite's release notes, so updating any one of them brings the latest. [JC.CLI](../../JC.CLI/README.md) 1.0.1 copies the newest into the application beside the guides. No code changes. |
 | 8.2.1   | Global, JC.SqlServer.Hangfire, JC.CLI | 30 December 2026 | Packages include their own setup, guide and API documents, which the new optional [JC.CLI](../../JC.CLI/README.md) tool (1.0.0) copies into an application for the versions it has restored. JC.Communication.Web's documents move to their own folder, and its guide now correctly names JC.Content as the home of `ContentSanitiser`. JC.Content takes AngleSharp 1.11.4. No API changes. |
@@ -76,37 +85,4 @@ See minor and patch releases below.
 
 ---
 
-### Version 7
-#### v7.1.x
-
-| Version | Packages | Date             | Summary                                                                                                                                                                                                                                                                    |
-|---------|----------|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 7.1.5   | JC.CAP   | 8 September 2026 | Sign-out no longer sends `id_token_hint`. CAP ends the session on `client_id` and `post_logout_redirect_uri` alone, and the hint was a whole identity token carrying the user's roles, which OpenIddict then copied into the state token as well — around four kilobytes of query string, past IIS's 2048-character `maxQueryString`. The sign-out URL is now under a kilobyte. A handler also strips any hint an application sets itself out of the state token, so it can never be sent twice. |
-| 7.1.4   | JC.CAP   | 4 September 2026 | `CapLinks.Profile` links to CAP's new profile page, the account's own details; `Manage` is now the account home, listing the applications the account can reach with the tabs to profile, security and personal data. Takes CAP.SSO 1.0.3. |
-| 7.1.3   | JC.CAP   | 4 September 2026 | `CapLinks` can carry a return URL: `For(route, returnUrl)` and `RegisterReturningTo` append where CAP should send the user once it is done with them, so an account registered at CAP comes back to the application rather than being left on CAP's account pages. CAP accepts only an absolute URL on an origin the application registered. Takes CAP.SSO 1.0.2. |
-| 7.1.2   | JC.CAP   | 4 September 2026 | A role refusal now answers as configured. `CapOptions.AccessDenied` selects a plain 403, the default, CAP's denied page, or a local page at `AccessDeniedPath`. Previously the cookie's framework default redirected to `/Account/AccessDenied`, which no consumer serves. |
-| 7.1.1   | JC.CAP   | 4 September 2026 | Update to CAP.SSO from v1.0.0 to v1.0.1.                                                                                                                                                                                                                                   |
-
-
-#### v7.0.x
-
-| Version | Packages                                                      | Date           | Summary                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-|---------|---------------------------------------------------------------|----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 7.0.1   | JC.Identity.Shared<br/>JC.Identity.Shared.Web<br/>JC.Identity | 27 August 2026 | `IdentityRuleSet` gains `AdditionalExcludedPaths`, for paths that must stay reachable beyond the set's own access denied, logout and error routes; `ExcludedPaths` is still derived and now carries them too. The claims projection marks the system and unknown identities `IsEnabled`, so neither pseudo-identity reads as a disabled account to anything checking the flag outside the account rules. JC.Identity.Shared.Web and JC.Identity carry no code change and are bumped to keep the identity packages aligned. |
-
----
-
-### Version 6
-#### v6.1.x
-
-| Version | Packages                              | Date           | Summary                                                                                                                                                                                             |
-|---------|---------------------------------------|----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 6.1.1   | JC.FileStorage<br/>JC.FileStorage.Web | 21 August 2026 | Static files carry a last modified date, read from disk when the file is registered and on every read that reaches it; `AddFileStorageWeb` now forwards the static file parameters it was dropping. |
-
-#### v6.0.x
-
-| Version | Packages | Date           | Summary                                                                                                                                                                                           |
-|---------|----------|----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 6.0.1   | Global   | 11 August 2026 | Minor bug fixes relating to the new v6 release. Included attribute alignment on AuditEntry to its data mapping, meaning no migration was required; as well a smaller XML and documentation fixes. |
-
----
+Patches to unsupported versions are in the [archived patch notes](../Archive/Release-Notes/Patch-Notes.md).
