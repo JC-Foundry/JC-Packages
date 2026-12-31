@@ -121,7 +121,7 @@ To read your claim back on `IUserInfo`, derive a user info type too — see [Car
 
 ### Nuances and gotchas
 
-**Claims are minted at sign-in, not read live.** Changing `DisplayName` or `IsEnabled` in the database does not change the cookie already issued. The user sees the old value until the security stamp is revalidated or they sign in again. Where a change must take effect immediately, call `UserManager.UpdateSecurityStampAsync(user)`, which invalidates the existing cookie.
+**Claims are minted at sign-in, not read live.** Changing `DisplayName` or `IsEnabled` in the database does not change the cookie already issued. The user sees the old value until the security stamp is revalidated or they sign in again. Cookies are re-checked every minute by default, so a change reaches every signed-in device within about a minute of its next use. `UserManager.UpdateSecurityStampAsync(user)` makes that re-check sign the user out instead of refreshing their claims. See [Setup](Setup.md#how-often-sign-ins-are-re-checked) to change the interval.
 
 **A null value becomes an empty claim, not a missing one.** Every one of the thirteen is always present on the principal, so `FindFirst` never returns null for them — test the value, not its presence.
 
@@ -142,7 +142,7 @@ public async Task SuspendAsync(AppUser user)
 }
 ```
 
-`IsEnabled = false` alone does not eject a signed-in user, because their cookie already says otherwise. `UpdateSecurityStampAsync` is what invalidates it, so the next request re-reads the account and the rule fires.
+`IsEnabled = false` alone does not eject a signed-in user, because their cookie already says otherwise. The cookie is re-checked every minute by default, and `UpdateSecurityStampAsync` makes that check sign them out on every device. It is not instant: requests within that minute still succeed. See [Setup](Setup.md#how-often-sign-ins-are-re-checked) to change the interval.
 
 ### Forcing a password change
 
@@ -254,6 +254,8 @@ public class Product : AuditModel
 
 Nothing further is required — `IdentityDataDbContext.SaveChangesAsync` runs the audit service before and after the write.
 
+Password hashes, security stamps and user token values (which include two-factor keys and recovery codes) are recorded as `[redacted]`. See [Keeping secrets out of the audit trail](../JC.Core/Setup.md#keeping-secrets-out-of-the-audit-trail) to redact your own.
+
 ### Nuances and gotchas
 
 **`SaveChangesAsync` returns the first save's row count.** Where new entities were created, a second save writes their audit entries, and those rows are not included in the returned figure. Do not treat the return value as "everything written".
@@ -313,7 +315,7 @@ await users.UpdateAsync(user);
 await users.UpdateSecurityStampAsync(user);
 ```
 
-The security stamp update matters here too — until the cookie is reissued the old tenant claim is still on the principal, so the user keeps operating in their previous tenant.
+The security stamp update signs the user out at the next re-check, within about a minute by default — until then the old tenant claim is still on the principal, so the user keeps operating in their previous tenant.
 
 ### Nuances and gotchas
 

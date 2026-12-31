@@ -76,7 +76,7 @@ public class DocsFolder(string root)
                    SchemaVersion: Manifest.CurrentSchemaVersion, Generator: Manifest.CurrentGenerator,
                    Selection: not null, Packages: not null, Files: not null
                }
-               && manifest.Files.All(f => !string.IsNullOrWhiteSpace(f?.Path))
+               && manifest.Files.All(f => !string.IsNullOrWhiteSpace(f.Path))
             ? manifest
             : throw new ToolException(
                 $"{RelativePath}/{ManifestFileName} cannot be used, so the generated files cannot be identified. Delete {RelativePath} by hand, then try again.");

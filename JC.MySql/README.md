@@ -18,7 +18,7 @@ Or pack them to a local feed and reference by package ID. See [Installation](htt
 
 - .NET 10.0 SDK or later
 - **JC.Core**, registered with `AddCore<AppDbContext>()`
-- A reachable MySQL server — the server version is detected from the connection string at start-up
+- A reachable MySQL server — the server version is detected when the database is first used
 
 ## Quick start
 
@@ -75,7 +75,7 @@ Map it with ASP.NET Core's usual `app.MapHealthChecks("/health")`.
 
 ### Server version detection
 
-The MySQL server version is auto-detected from the connection string, which means the database must be reachable when the application starts. That is deliberate — an application that cannot reach its database should not start — but it does make MySQL less forgiving than SQL Server here.
+The MySQL server version is detected when a context is first used, then kept until the application restarts. If the server cannot be reached, that use fails and the next one tries again. An application that migrates its database at start-up therefore needs it reachable then. Restart the application after upgrading the MySQL server.
 
 ### Multiple contexts
 
@@ -94,7 +94,7 @@ builder.Services.AddMySqlDatabase<ReportingDbContext>(builder.Configuration, "My
 | `mySqlOptions` | None |
 | `addHealthCheck` | `false` |
 | `migrationsAssembly` | Required — no default |
-| Server version | Detected from the connection string |
+| Server version | Detected on first use, then kept until restart |
 
 ## Documentation
 

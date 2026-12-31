@@ -100,7 +100,7 @@ public class DashboardModel(IUserInfo userInfo) : PageModel
 
 The claim type constants are on `DefaultClaims`, in `JC.Identity.Shared`. The identifier, email and role claim types are whatever `IdentityOptions.ClaimsIdentity` says, copied at registration rather than assumed.
 
-**Claims are minted at sign-in.** Changing `IsEnabled`, `RequirePasswordChange` or `TenantId` in the database does not change a cookie already issued — call `UserManager.UpdateSecurityStampAsync` where the change must take effect immediately.
+**Claims are minted at sign-in.** Changing `IsEnabled`, `RequirePasswordChange` or `TenantId` in the database does not change a cookie already issued — signed-in users pick it up at the next re-check, every minute by default. Call `UserManager.UpdateSecurityStampAsync` to sign them out at that point instead.
 
 ### Identity rules middleware
 

@@ -100,7 +100,7 @@ Sets `EmailLogId`, `Address`, `DisplayName`, and `RecipientLogType`.
 
 **Extends:** `LogModel`
 
-Persisted log entry for email body content. Only created when `FullLog` is used. One-to-one relationship with `EmailLog`. Immutable once created.
+Persisted log entry for email body content. Only created when `FullLog` is used, or while a failed email can still be retried. One-to-one relationship with `EmailLog`. Immutable once created.
 
 ### Properties
 
@@ -433,6 +433,31 @@ Creates a failed send result with an explicit timestamp. Sets `Succeeded` to `fa
 
 ---
 
+## EmailRetryResult
+
+**Namespace:** `JC.Communication.Email.Models`
+
+Sealed record describing the outcome of retrying an email.
+
+### Properties
+
+| Property | Type | Default | Access | Description |
+|----------|------|---------|--------|-------------|
+| `Status` | `EmailRetryStatus` | — | get; init; | What happened. |
+| `SendResult` | `EmailSendResult?` | `null` | get; init; | The send result, or `null` when nothing was sent. |
+| `Succeeded` | `bool` | — | get | Whether the email was sent by this retry. |
+
+### Constructors
+
+#### EmailRetryResult(EmailRetryStatus Status, EmailSendResult? SendResult = null)
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `Status` | `EmailRetryStatus` | — | What happened. |
+| `SendResult` | `EmailSendResult?` | `null` | The send result, when an attempt was made. |
+
+---
+
 ## EmailBranding
 
 **Namespace:** `JC.Communication.Email.Models`
@@ -503,8 +528,28 @@ Enum controlling how email send attempts are logged to the database.
 | Member | Value | Description |
 |--------|-------|-------------|
 | `None` | `0` | No logging. Email send attempts are not persisted. Required when using the non-generic `AddEmail` overload. |
-| `ExcludeContent` | `1` | Logs metadata only — sender, recipients, subject, and send result. Does not store email body content. |
+| `ExcludeContent` | `1` | Logs metadata only — sender, recipients, subject, and send result. Does not store email body content, except for failed emails while retries are on. |
 | `FullLog` | `2` | Logs all email data including body content. |
+
+---
+
+## EmailRetryStatus
+
+**Namespace:** `JC.Communication.Email.Models`
+
+Enum describing what happened when an email was retried.
+
+| Member | Value | Description |
+|--------|-------|-------------|
+| `Sent` | `0` | The email was sent. |
+| `Failed` | `1` | The email was tried again and failed. |
+| `NotAllowed` | `2` | Retries of this kind are turned off, or automatic retries have run out. |
+| `NotFound` | `3` | No email log has this ID. |
+| `AlreadySent` | `4` | The email has already been sent. |
+| `InProgress` | `5` | The email is being retried right now. |
+| `ContentUnavailable` | `6` | The body was never stored, or has since been deleted. |
+| `HasAttachments` | `7` | The email had attachments, whose content is never stored. |
+| `Invalid` | `8` | The email fails validation, so would fail every time. |
 
 ---
 
@@ -583,13 +628,51 @@ Handles persistence of email send attempts to the database. Inject via `EmailLog
 | `result` | `EmailSendResult` | — | The result of the send attempt. |
 | `cancellationToken` | `CancellationToken` | `default` | Optional cancellation token. |
 
-Persists an email send attempt to the database within a transaction. Returns immediately without persisting if `EmailLoggingMode` is `None`.
+Persists an email send attempt to the database within a transaction. Returns immediately without persisting if `EmailLoggingMode` is `None`, or if the message is a retry, which `EmailRetryService` records against the original log.
 
-When `ExcludeContent` is configured, creates an `EmailLog` (via `EmailMessage.ToSafeLog`), associated `EmailRecipientLog` entries, and an `EmailSentLog`. When `FullLog` is configured, additionally creates an `EmailContentLog` (via `EmailMessage.ToFullLog`).
+When `ExcludeContent` is configured, creates an `EmailLog` (via `EmailMessage.ToSafeLog`), associated `EmailRecipientLog` entries, and an `EmailSentLog`. When `FullLog` is configured, additionally creates an `EmailContentLog` (via `EmailMessage.ToFullLog`). `ExcludeContent` does the same for a failed email when retries are on, unless it has attachments or fails validation.
 
 Under both modes, one `EmailAttachmentLog` per attachment is created via `EmailMessage.ToAttachmentLogs`. These hold metadata only, so they are not gated behind `FullLog` the way body content is.
 
 All entities are added with `saveNow: false` and saved in a single `SaveChangesAsync` call within a transaction. If the transaction fails, the error is logged to the application logger and the transaction is rolled back. The exception is not thrown — a failed log write does not affect the email send result.
+
+---
+
+## EmailRetryService
+
+**Namespace:** `JC.Communication.Email.Services`
+
+Retries emails that failed to send, using whichever `IEmailService` is registered. Inject via `EmailRetryService`. Each attempt adds an `EmailSentLog` to the original `EmailLog`.
+
+### Methods
+
+#### RetryAsync(string emailLogId, CancellationToken cancellationToken = default)
+
+**Returns:** `Task<EmailRetryResult>`
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `emailLogId` | `string` | — | The ID of the `EmailLog` to retry. |
+| `cancellationToken` | `CancellationToken` | `default` | Optional cancellation token. |
+
+Retries a failed email from the application's own database. Returns `NotAllowed` unless `EmailRetryOptions.InitiateRetryAllowed` is on. Ignores `MaxRetries` and `AutoRetryMaxAge`. Under `ExcludeContent`, a successful retry deletes the stored body.
+
+If the result cannot be saved, the error is logged and the send result is still returned.
+
+---
+
+#### RetryAsync\<TContext\>(string emailLogId, CancellationToken cancellationToken = default)
+
+**Returns:** `Task<EmailRetryResult>`
+
+**Constraint:** `TContext : DbContext`
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `emailLogId` | `string` | — | The ID of the `EmailLog` to retry. |
+| `cancellationToken` | `CancellationToken` | `default` | Optional cancellation token. |
+
+As above, for an email logged in another application's database. Sends with this application's provider, and leaves the stored body for the owning application to delete.
 
 ---
 
@@ -784,6 +867,30 @@ Background job that cleans up old email logs in `TContext`'s database based on t
 | `cancellationToken` | `CancellationToken` | `default` | Optional cancellation token. |
 
 Executes the email log cleanup. Does nothing if `EnableEmailLogCleanupJob` is `false`. Queries all `EmailLog` records with `CreatedUtc` older than the cutoff date (current UTC minus `EmailLogRetentionMonths`), along with their related `EmailRecipientLog`, `EmailContentLog`, and `EmailSentLog` records. If `MinimumRetentionRecords` is greater than zero and greater than or equal to the matching log count, the cleanup is skipped entirely. When `EmailLogCleanupChunkingValue` is greater than zero, the deletion set is limited to that many records. The minimum retention records are preserved by skipping the most recent records after ordering by descending `CreatedUtc`. Deletes the email logs and all related records in a single transaction via hard delete.
+
+---
+
+## EmailRetryJob\<TContext\>
+
+**Namespace:** `JC.Communication.Email.Services`
+
+**Constraint:** `TContext : DbContext`
+
+Background job that retries failed emails in `TContext`'s database, then deletes stored bodies that are no longer needed. Implements `IBackgroundJob`. A non-generic `EmailRetryJob` targets your default context.
+
+### Methods
+
+#### ExecuteAsync(CancellationToken cancellationToken = default)
+
+**Returns:** `Task`
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `cancellationToken` | `CancellationToken` | `default` | Optional cancellation token. |
+
+When `AutoRetriesEnabled` is on, retries up to 50 emails, oldest first, that are within `MaxRetries` and `AutoRetryMaxAge`. Stops early, and skips the clean-up, if a result cannot be saved.
+
+Then, under `ExcludeContent`, deletes up to 500 bodies of failed emails that have since been sent, are older than `ContentRetentionDays`, or can no longer be retried. This runs even when both kinds of retry are off.
 
 ---
 

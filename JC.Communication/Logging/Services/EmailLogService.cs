@@ -15,7 +15,7 @@ public class EmailLogService
 {
     private readonly IRepositoryManager _repos;
     private readonly ILogger<EmailLogService> _logger;
-    private readonly EmailLoggingMode _loggingMode;
+    private readonly EmailOptions _options;
 
     /// <summary>
     /// Creates a new instance of the email log service.
@@ -29,16 +29,18 @@ public class EmailLogService
     {
         _repos = repos;
         _logger = logger;
-        _loggingMode = options.Value.LoggingMode;
+        _options = options.Value;
     }
 
     /// <summary>
     /// Logs an email send attempt to the database within a transaction.
     /// Creates an <see cref="EmailLog"/>, associated <see cref="EmailRecipientLog"/> entries,
-    /// an optional <see cref="EmailContentLog"/> (when using <see cref="EmailLoggingMode.FullLog"/>),
+    /// an optional <see cref="EmailContentLog"/> (when using <see cref="EmailLoggingMode.FullLog"/>, or when the
+    /// email failed and can be retried),
     /// an <see cref="EmailAttachmentLog"/> per attachment, and an <see cref="EmailSentLog"/>
     /// recording the send result.
-    /// Does nothing if <see cref="EmailLoggingMode.None"/> is configured.
+    /// Does nothing if <see cref="EmailLoggingMode.None"/> is configured, or if the message is a retry, which
+    /// <c>EmailRetryService</c> records against the original log.
     /// </summary>
     /// <param name="message">The email message that was sent or attempted.</param>
     /// <param name="result">The result of the send attempt.</param>
@@ -46,13 +48,26 @@ public class EmailLogService
     public async Task LogAsync(EmailMessage message, EmailSendResult result,
         CancellationToken cancellationToken = default)
     {
-        if (_loggingMode == EmailLoggingMode.None)
+        if (_options.LoggingMode == EmailLoggingMode.None || message.IsRetry)
             return;
 
+        try
+        {
+            await WriteLogAsync(message, result, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            // The send has already happened, so its result must still reach the caller.
+            _logger.LogError(ex, "Unable to create email log");
+        }
+    }
+
+    private async Task WriteLogAsync(EmailMessage message, EmailSendResult result, CancellationToken cancellationToken)
+    {
         EmailLog log;
         List<EmailRecipientLog> recipientLogs;
         EmailContentLog? contentLog = null;
-        if (_loggingMode == EmailLoggingMode.FullLog)
+        if (_options.LoggingMode == EmailLoggingMode.FullLog || CanBeRetried(message, result))
         {
             (log, recipientLogs, contentLog) = message.ToFullLog();
         }
@@ -90,10 +105,17 @@ public class EmailLogService
             await _repos.SaveChangesAsync(cancellationToken);
             await _repos.CommitTransactionAsync(cancellationToken);
         }
-        catch (Exception ex)
+        catch
         {
             await _repos.RollbackTransactionAsync(cancellationToken);
-            _logger.LogError(ex, "Unable to create email log");
+            throw;
         }
     }
+
+    // An invalid email would fail every time, and attachment content is never stored.
+    private bool CanBeRetried(EmailMessage message, EmailSendResult result)
+        => _options.Retry.RetriesEnabled
+           && !result.Succeeded
+           && message.Attachments.Count == 0
+           && message.ValidateEmailMessage(_options.MaxTotalAttachmentBytes) == null;
 }

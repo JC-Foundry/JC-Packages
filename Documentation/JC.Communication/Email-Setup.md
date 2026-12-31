@@ -83,6 +83,7 @@ When called with no configure callback, `AddEmail<TContext>` registers:
 | `IOptions<EmailOptions>` | Singleton | Email configuration options |
 | `IEmailService` → `MicrosoftEmailService` | Scoped | Email sending via Microsoft 365 OAuth SMTP relay |
 | `EmailLogService` | Scoped | Persists email send attempts to the database |
+| `EmailRetryService` | Scoped | Retries failed emails. Does nothing until retries are turned on |
 | `IEmailDbContext` → `TContext` | Scoped | Your DbContext as the email data context |
 | `DefaultEmailBranding` | Singleton | Supplies the configured `EmailBranding` to the email body builder and account-email helpers |
 
@@ -306,7 +307,7 @@ The console provider always outputs the email body (plain text) to the applicati
 | Mode | Database logging | Description |
 |------|-----------------|-------------|
 | `None` | No | No email data is persisted. Required when using the non-generic `AddEmail` overload |
-| `ExcludeContent` | Yes — metadata only | Logs sender, recipients, subject, and send result. Does not store email body content |
+| `ExcludeContent` | Yes — metadata only | Logs sender, recipients, subject, and send result. Does not store email body content, except for failed emails while [retries](#retries) are on |
 | `FullLog` | Yes — everything | Logs all metadata plus the plain text and HTML body content |
 
 ```csharp
@@ -329,6 +330,47 @@ builder.Services.AddEmail(builder.Configuration, options =>
 ```
 
 Both successful and failed send attempts are logged, including validation failures.
+
+### Retries
+
+Both kinds of retry are off by default. Turn on either or both:
+
+```csharp
+builder.Services.AddEmail<AppDbContext>(builder.Configuration, options =>
+{
+    options.Retry.AutoRetriesEnabled = true;    // EmailRetryJob retries failed emails
+    options.Retry.InitiateRetryAllowed = true;  // your code can retry through EmailRetryService
+});
+
+builder.Services.AddHangfireJob<EmailRetryJob>(options => options.Cron = "*/15 * * * *");
+```
+
+#### EmailRetryOptions
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `AutoRetriesEnabled` | `bool` | `false` | Whether `EmailRetryJob` retries failed emails |
+| `InitiateRetryAllowed` | `bool` | `false` | Whether `EmailRetryService.RetryAsync` can start a retry |
+| `RetriesEnabled` | `bool` | — | Read-only. `true` when either of the above is on |
+| `MaxRetries` | `int` | `3` | Attempts allowed after the first send before automatic retries stop |
+| `AutoRetryMaxAge` | `TimeSpan` | 24 hours | How long after the first send automatic retries may continue |
+| `ContentRetentionDays` | `int` | `7` | How long an unsent email's body is kept under `ExcludeContent` |
+
+**A retry needs the email's body,** so turning retries on stores the body of each failed email, even under `ExcludeContent`:
+
+| Retries | Logging mode | Email failed | Email sent |
+|---------|--------------|--------------|------------|
+| Off | `ExcludeContent` | Body not stored | Body not stored |
+| Off | `FullLog` | Body kept | Body kept |
+| On | `ExcludeContent` | Body kept for the retry | Body deleted |
+| On | `FullLog` | Body kept | Body kept |
+
+- **Register `EmailRetryJob` even if you only use manual retries.** It also deletes bodies that are no longer needed under `ExcludeContent`. See [Email guide — How long the body is kept](Email-Guide.md#how-long-the-body-is-kept).
+- **The job's schedule sets the gap between attempts.** Every 15 minutes with 3 retries means it gives up after about 45 minutes.
+- **`LoggingMode.None` with retries on throws at startup**, as there is no log to retry from.
+- **No migration is needed.** Each retry adds a row to the existing `EmailSentLogs` table.
+
+The job needs [JC.BackgroundJobs](../JC.BackgroundJobs/Setup.md). Use `EmailRetryJob<TContext>` for another application's database.
 
 ### Email branding
 
@@ -373,6 +415,7 @@ Only the brand name (set via the `EmailBranding` constructor) is required — ev
 | `SslProtocol` | `SslProtocols` | `None` | Microsoft, SmtpRelay, DirectSmtp | SSL/TLS protocol version. `None` lets the OS negotiate the highest supported version |
 | `LogLevel` | `LogLevel` | `Information` | Console | The log level used when outputting email content to the application logger |
 | `UsernameRequired` | `bool` | `true` | SmtpRelay | Whether a username is required for SMTP authentication |
+| `Retry` | `EmailRetryOptions` | Off | All | Retry settings. See [Retries](#retries) |
 | `DefaultBranding` | `EmailBranding` | `EmailBranding("JC Foundry")` | Email body builder | Brand name and colour palette applied by `EmailBodyBuilder` and `AccountEmail`. Registered as an injectable `DefaultEmailBranding` singleton |
 
 ### ConfigureEmailBackgroundJobs — cleanup job options

@@ -19,10 +19,13 @@ namespace JC.Core.Services;
 /// </summary>
 internal class AuditService
 {
+    private const string RedactedValue = "[redacted]";
+
     private readonly IDataDbContext _context;
     private readonly string _userId;
     private readonly string _userName;
     private readonly string? _sourceApplication;
+    private readonly List<(Type EntityType, string Property)> _redacted = [];
 
     /// <param name="context">The data context whose audit entries are being written.</param>
     /// <param name="appServices">
@@ -42,8 +45,17 @@ internal class AuditService
         _userId = userInfo?.UserId ?? IUserInfo.MissingUserInfoId;
         _userName = userInfo?.Username ?? IUserInfo.MissingUserInfoId;
 
-        _sourceApplication = appServices?.GetService<IOptions<CoreAuditOptions>>()?.Value.ApplicationName;
+        var options = appServices?.GetService<IOptions<CoreAuditOptions>>()?.Value;
+        _sourceApplication = options?.ApplicationName;
+        if (options != null)
+            _redacted.AddRange(options.RedactedProperties);
     }
+
+    /// <summary>
+    /// Redacts properties a context knows to be secret, whatever the application has configured.
+    /// </summary>
+    internal void Redact(Type entityType, params string[] propertyNames)
+        => _redacted.AddRange(propertyNames.Select(name => (entityType, name)));
 
     /// <summary>
     /// Inspects the <see cref="ChangeTracker"/> for non-create changes (updates, deletes)
@@ -227,7 +239,7 @@ internal class AuditService
         }
     }
 
-    private static string? SerializeChanges(EntityEntry entry, AuditAction action)
+    private string? SerializeChanges(EntityEntry entry, AuditAction action)
     {
         try
         {
@@ -235,7 +247,7 @@ internal class AuditService
             {
                 var created = entry.Properties
                     .Where(p => p.CurrentValue is not null)
-                    .ToDictionary(p => p.Metadata.Name, p => p.CurrentValue);
+                    .ToDictionary(p => p.Metadata.Name, p => AuditValue(p, p.CurrentValue));
                 return created.Count > 0 ? JsonSerializer.Serialize(created) : null;
             }
 
@@ -243,8 +255,8 @@ internal class AuditService
                 .Where(p => p.IsModified)
                 .ToDictionary(p => p.Metadata.Name, p => new
                 {
-                    From = p.OriginalValue,
-                    To = p.CurrentValue
+                    From = AuditValue(p, p.OriginalValue),
+                    To = AuditValue(p, p.CurrentValue)
                 });
             return changes.Count > 0 ? JsonSerializer.Serialize(changes) : null;
         }
@@ -252,5 +264,19 @@ internal class AuditService
         {
             return null;
         }
+    }
+
+    // A null stays null, so the trail still shows a secret being set or cleared.
+    private object? AuditValue(PropertyEntry property, object? value)
+        => value is not null && IsRedacted(property) ? RedactedValue : value;
+
+    private bool IsRedacted(PropertyEntry property)
+    {
+        var member = property.Metadata.PropertyInfo;
+        if (member is not null && Attribute.IsDefined(member, typeof(AuditRedactAttribute)))
+            return true;
+
+        var entityType = property.EntityEntry.Metadata.ClrType;
+        return _redacted.Any(r => r.Property == property.Metadata.Name && r.EntityType.IsAssignableFrom(entityType));
     }
 }

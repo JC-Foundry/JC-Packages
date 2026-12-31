@@ -1,3 +1,4 @@
+using JC.Communication.Email.Helpers;
 using JC.Communication.Email.Models;
 using JC.Communication.Email.Models.Options;
 using JC.Communication.Logging.Services;
@@ -103,7 +104,7 @@ public class MicrosoftEmailService : IEmailService
 
             var timeStamp = DateTime.UtcNow;
             var sendResult = await client.SendAsync(msg, cancellationToken);
-            await client.DisconnectAsync(true, cancellationToken);
+            await client.DisconnectAfterSendAsync(_logger);
 
             result = new EmailSendResult(timeStamp, EmailProvider.Microsoft, sendResult.ResponseText);
         }
@@ -116,7 +117,8 @@ public class MicrosoftEmailService : IEmailService
             result = new EmailSendResult(ex.Message, EmailProvider.Microsoft);
         }
 
-        await _logService.LogAsync(message, result, cancellationToken);
+        // Not cancellable: the attempt has happened, so it must be logged.
+        await _logService.LogAsync(message, result, CancellationToken.None);
         return result;
     }
 }

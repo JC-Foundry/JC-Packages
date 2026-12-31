@@ -32,13 +32,13 @@ public class EmailLogCleanupJob<TContext> : IBackgroundJob
         IOptions<EmailBackgroundJobOptions> options,
         ILogger<EmailLogCleanupJob<TContext>> logger)
     {
-        _repos = repos;
+        _repos = repos.For<TContext>();
         _logger = logger;
-        _emailLogs = repos.For<TContext>().GetRepository<EmailLog>();
-        _recipLog = repos.For<TContext>().GetRepository<EmailRecipientLog>();
-        _contentLog = repos.For<TContext>().GetRepository<EmailContentLog>();
-        _attachmentLog = repos.For<TContext>().GetRepository<EmailAttachmentLog>();
-        _sentLog = repos.For<TContext>().GetRepository<EmailSentLog>();
+        _emailLogs = _repos.GetRepository<EmailLog>();
+        _recipLog = _repos.GetRepository<EmailRecipientLog>();
+        _contentLog = _repos.GetRepository<EmailContentLog>();
+        _attachmentLog = _repos.GetRepository<EmailAttachmentLog>();
+        _sentLog = _repos.GetRepository<EmailSentLog>();
 
         _options = options.Value;
     }

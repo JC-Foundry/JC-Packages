@@ -337,7 +337,7 @@ HTML is the hub: Markdown reaches plain text through it, so plain-text output re
 
 | From → to | Behaviour |
 |-----------|-----------|
-| Markdown → HTML | Rendered by Markdig. Raw HTML is stripped unless `AllowRawHtml` is on |
+| Markdown → HTML | Rendered by Markdig. Raw HTML is shown as text unless `AllowRawHtml` is on. Links are not checked |
 | HTML → Markdown | Headings, emphasis, links, images, lists, blockquotes, code blocks and tables map onto Markdown syntax; anything else loses its tag and keeps its content |
 | HTML → plain text | Blocks are separated, list items keep their marker, tables become tab-separated rows, an image becomes its `alt` text |
 | Markdown → plain text | Converted to HTML first, then to text |
@@ -354,7 +354,11 @@ Code blocks keep their language when the conventional `language-x` class is pres
 
 **`TextToHtml` encodes before it does anything else, and that is not optional.** Text containing `<script>` is text; replacing its line breaks without encoding would turn it into markup.
 
-**Raw HTML inside Markdown is stripped by default.** Markdown permits it, so a document from an untrusted author can carry a script tag through unaltered. Turning on `AllowRawHtml` removes that protection and makes [sanitisation](#html-sanitisation) mandatory before the output is rendered.
+**Always sanitise HTML converted from untrusted Markdown, whatever `AllowRawHtml` is set to.** With it off, which is the default, raw HTML is encoded and appears as text. Link and image addresses are not checked either way, so `[text](javascript:...)` still becomes a working link. Pass the output through [`ContentSanitiser`](#html-sanitisation) before rendering it:
+
+```csharp
+var html = ContentSanitiser.SanitiseContent(converter.MarkdownToHtml(markdown));
+```
 
 **Without `GithubFlavoured`, a table has no syntax to become.** An HTML table converted to Markdown collapses to its cell text, one row per line.
 
@@ -652,7 +656,7 @@ Compare the response's `OriginalContent` against `UpdatedContent` yourself if yo
 
 **`ChangeFormats` fails silently if you ignore its return value.** It reports a rejected pair rather than throwing, and the settings object keeps its previous formats, so the conversion still runs — just not the one you asked for.
 
-**The pipeline does not sanitise.** Converting untrusted Markdown to HTML with `AllowRawHtml` on produces markup that still needs `ContentSanitiser` before it is rendered. `ContentManager` has no sanitising stage; call it yourself on the output.
+**The pipeline does not sanitise.** HTML converted from untrusted Markdown needs `ContentSanitiser` before it is rendered, whether `AllowRawHtml` is on or off. `ContentManager` has no sanitising stage; call it yourself on the output.
 
 **A mask or tag is inserted verbatim into whatever is being moderated.** The default `*` is emphasis syntax in Markdown, so masking a Markdown document writes literal asterisk runs into it. Choose a mask character that is not syntax in the format you are moderating, or use `SetToRemove` or a tag.
 

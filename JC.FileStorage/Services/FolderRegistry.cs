@@ -38,18 +38,22 @@ public class FolderRegistry
     }
 
     /// <summary>
-    /// The size limit in force for <paramref name="folder"/> — its own, else the registry default,
-    /// else <c>null</c> for no limit.
+    /// The size limit in force for <paramref name="folder"/> — the one it was registered with, else its
+    /// own, else the registry default, else <c>null</c> for no limit.
     /// </summary>
     public long? ResolveMaxBytes(FolderModel folder)
-        => folder.MaxBytes ?? _defaultMaxBytes;
+        => FindRegistered(folder)?.MaxBytes ?? folder.MaxBytes ?? _defaultMaxBytes;
 
     /// <summary>
-    /// The allowed extensions in force for <paramref name="folder"/> — its own, else the registry
-    /// default, else <c>null</c> for anything that is not blocked.
+    /// The allowed extensions in force for <paramref name="folder"/> — those it was registered with, else
+    /// its own, else the registry default, else <c>null</c> for anything that is not blocked.
     /// </summary>
     public IReadOnlyList<string>? ResolveAllowedExtensions(FolderModel folder)
-        => folder.AllowedExtensions ?? _defaultAllowedExtensions;
+        => FindRegistered(folder)?.AllowedExtensions ?? folder.AllowedExtensions ?? _defaultAllowedExtensions;
+
+    // A caller may pass its own FolderModel for a registered folder, without the limits it was registered with.
+    private FolderModel? FindRegistered(FolderModel folder)
+        => TryGetFolder(folder.Name, folder.Tenant, out var registered) ? registered : null;
 
     /// <summary>
     /// Checks an extension and size against the blocked list, then the folder's limits (falling back

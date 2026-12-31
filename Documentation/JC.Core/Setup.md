@@ -133,7 +133,32 @@ Aside from `applicationName`, `AddCore` registers all services with sensible def
 
 `applicationName` sets `CoreAuditOptions.ApplicationName`, which the audit service stamps onto `AuditEntry.SourceApplication`. This matters when **several applications write to the same database**: each application's entries carry its own name, so a reader can tell which application produced a record — and therefore whether its `UserId`/`ActionUserId` values resolve against that application's user store rather than coincidentally matching an unrelated user with the same id. When left `null`, `SourceApplication` is written as `null`.
 
-`CoreAuditOptions` is a plain options class resolved through `IOptions<CoreAuditOptions>`; passing `applicationName` to `AddCore` is the only configuration it needs. See the [Guide](Guide.md#distinguishing-applications) for the shared-database scenario in full.
+`CoreAuditOptions` is a plain options class resolved through `IOptions<CoreAuditOptions>`; passing `applicationName` to `AddCore` is all it needs, unless you [redact values](#keeping-secrets-out-of-the-audit-trail). See the [Guide](Guide.md#distinguishing-applications) for the shared-database scenario in full.
+
+#### Keeping secrets out of the audit trail
+
+The audit trail records property values, so mark any that are secret. The change is still recorded, with the value shown as `[redacted]`.
+
+On your own entities, use the attribute:
+
+```csharp
+public class ApiClient : AuditModel
+{
+    public string Name { get; set; }
+
+    [AuditRedact]
+    public string SecretKey { get; set; }
+}
+```
+
+For a class you cannot edit, use the options:
+
+```csharp
+builder.Services.Configure<CoreAuditOptions>(options =>
+    options.Redact<ThirdPartyClient>(nameof(ThirdPartyClient.ClientSecret)));
+```
+
+`Redact` also covers derived classes, and throws if the class has no property with that name. JC.Identity redacts its own secrets, so they need nothing here.
 
 ### ConfigureCulture — application culture
 
@@ -352,16 +377,16 @@ builder.Services.ConfigureCoreBackgroundJobs(options =>
 |----------|------|---------|-------------|
 | `EnableAuditCleanupJob` | `bool` | `true` | Enables the audit cleanup job |
 | `AuditRetentionMonths` | `ushort` | `6` | Audit entries older than this are eligible for cleanup |
-| `MinimumRetentionRecords` | `ushort` | `30` | Minimum number of audit entries to keep regardless of age |
+| `MinimumRetentionRecords` | `ushort` | `30` | Number of expired audit entries to keep, newest first |
 | `RetentionRecordsPerTable` | `bool` | `true` | When `true`, minimum retention is applied per table; when `false`, globally |
-| `AuditCleanupChunkingValue` | `ushort` | `500` | Maximum records to delete per execution. `0` disables chunking |
+| `AuditCleanupChunkingValue` | `ushort` | `500` | Maximum records to delete per execution, oldest first. `0` removes the limit |
 | `EnableSoftDeleteCleanupJob` | `bool` | `false` | Enables the soft-delete cleanup job (off by default) |
 | `SoftDeleteRetentionMonths` | `ushort` | `24` | Soft-deleted entities older than this are hard-deleted |
 | `SoftDeleteRetentionBlacklist` | `List<string>` | `[]` | Entity type names excluded from soft-delete cleanup (case-insensitive). Set via `SetSoftDeleteRetentionBlacklist()` |
 
 #### AuditCleanupJob
 
-`AuditCleanupJob<TContext>` deletes audit entries in `TContext`'s database older than `AuditRetentionMonths`, respecting `MinimumRetentionRecords` (globally or per table depending on `RetentionRecordsPerTable`). Processes in chunks when `AuditCleanupChunkingValue` is set. A non-generic `AuditCleanupJob` is also provided that targets your default context.
+`AuditCleanupJob<TContext>` deletes audit entries in `TContext`'s database older than `AuditRetentionMonths`, respecting `MinimumRetentionRecords` (globally or per table depending on `RetentionRecordsPerTable`). Each run deletes up to `AuditCleanupChunkingValue` entries, oldest first, so a large backlog takes several runs to clear. A non-generic `AuditCleanupJob` is also provided that targets your default context.
 
 #### SoftDeleteCleanupJob
 

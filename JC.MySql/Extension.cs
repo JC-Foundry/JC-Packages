@@ -36,7 +36,7 @@ public static class ServiceCollectionExtensions
 
     /// <summary>
     /// Registers the specified <typeparamref name="TContext"/> with the MySQL provider (Microting, Pomelo's successor).
-    /// Auto-detects the MySQL server version from the connection string.
+    /// Detects the MySQL server version on first use, then keeps it until the application restarts.
     /// </summary>
     /// <typeparam name="TContext">The DbContext type implementing <see cref="IDataDbContext"/>.</typeparam>
     /// <param name="services">The service collection to register into.</param>
@@ -59,8 +59,12 @@ public static class ServiceCollectionExtensions
         var connectionString = configuration.GetConnectionString(connectionStringName)
             ?? throw new InvalidOperationException($"Connection string '{connectionStringName}' not found.");
 
+        // Detection opens a new connection, so do it once. PublicationOnly means a failure is retried, not kept.
+        var serverVersion = new Lazy<ServerVersion>(
+            () => ServerVersion.AutoDetect(connectionString), LazyThreadSafetyMode.PublicationOnly);
+
         services.AddDbContext<TContext>(options =>
-            options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), mysql =>
+            options.UseMySql(connectionString, serverVersion.Value, mysql =>
             {
                 mysql.MigrationsAssembly(migrationsAssembly);
                 mySqlOptions?.Invoke(mysql);

@@ -20,7 +20,8 @@ public interface IEmailDbContext
     DbSet<EmailRecipientLog> EmailRecipientLogs { get; set; }
 
     /// <summary>
-    /// The content log entries containing email body content. Only populated when <see cref="Email.Models.Options.EmailLoggingMode.FullLog"/> is used.
+    /// The content log entries containing email body content. Only populated when <see cref="Email.Models.Options.EmailLoggingMode.FullLog"/> is used,
+    /// or while a failed email can still be retried.
     /// </summary>
     DbSet<EmailContentLog> EmailContentLogs { get; set; }
 

@@ -19,6 +19,13 @@ public class RepositoryManager : IRepositoryManager, IDisposable, IAsyncDisposab
     private readonly ConcurrentDictionary<Type, object> _repositories = new();
     private readonly ConcurrentDictionary<Type, RepositoryManager> _boundManagers = new();
     private IDbContextTransaction? _currentTransaction;
+    private bool _hadUnsavedChanges;
+
+    // How many callers share the current transaction. Only the outermost ends it.
+    private int _transactionDepth;
+
+    // Set when an inner caller rolls back, so the outer one cannot commit half the work.
+    private bool _mustRollBack;
     
     // For<TContext>() is generic-only; cache the closed method per managed context type.
     private static readonly ConcurrentDictionary<Type, MethodInfo> ForMethods = new();
@@ -76,7 +83,16 @@ public class RepositoryManager : IRepositoryManager, IDisposable, IAsyncDisposab
 
     public async Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
-        _currentTransaction ??= await _context.Database.BeginTransactionAsync(cancellationToken);
+        if (_currentTransaction != null)
+        {
+            _transactionDepth++;
+            return _currentTransaction;
+        }
+
+        _hadUnsavedChanges = _context.ChangeTracker.HasChanges();
+        _currentTransaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+        _transactionDepth = 1;
+        _mustRollBack = false;
         return _currentTransaction;
     }
 
@@ -85,7 +101,17 @@ public class RepositoryManager : IRepositoryManager, IDisposable, IAsyncDisposab
         if (_currentTransaction == null)
             throw new InvalidOperationException("No transaction has been started.");
 
+        if (_mustRollBack)
+            throw new InvalidOperationException("The transaction cannot be committed because a nested use of it was rolled back.");
+
         await _context.SaveChangesAsync(cancellationToken);
+
+        if (_transactionDepth > 1)
+        {
+            _transactionDepth--;
+            return;
+        }
+
         await _currentTransaction.CommitAsync(cancellationToken);
         await _currentTransaction.DisposeAsync();
         _currentTransaction = null;
@@ -96,9 +122,33 @@ public class RepositoryManager : IRepositoryManager, IDisposable, IAsyncDisposab
         if (_currentTransaction == null)
             throw new InvalidOperationException("No transaction has been started.");
 
-        await _currentTransaction.RollbackAsync(cancellationToken);
-        await _currentTransaction.DisposeAsync();
-        _currentTransaction = null;
+        if (_transactionDepth > 1)
+        {
+            // The transaction stays open until the outermost caller ends it, so nothing saved in between escapes the rollback.
+            _transactionDepth--;
+            _mustRollBack = true;
+            _context.ChangeTracker.Clear();
+            return;
+        }
+
+        try
+        {
+            // Not the caller's token: a cancelled request must still roll back.
+            await _currentTransaction.RollbackAsync(CancellationToken.None);
+        }
+        finally
+        {
+            // Left tracked, the failed changes would be saved again by the next save.
+            _context.ChangeTracker.Clear();
+
+            if (_hadUnsavedChanges)
+                _logger.LogWarning("Rolling back on {ContextType} also dropped changes that were waiting to be saved before the transaction began.",
+                    _context.GetType().Name);
+
+            var transaction = _currentTransaction;
+            _currentTransaction = null;
+            await transaction.DisposeAsync();
+        }
     }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -106,8 +156,16 @@ public class RepositoryManager : IRepositoryManager, IDisposable, IAsyncDisposab
         return await _context.SaveChangesAsync(cancellationToken);
     }
 
+    private void WarnIfTransactionOpen()
+    {
+        if (_currentTransaction != null)
+            _logger.LogWarning("A transaction on {ContextType} was never committed or rolled back, so its changes were not saved. Each BeginTransactionAsync needs its own commit or rollback.",
+                _context.GetType().Name);
+    }
+
     public void Dispose()
     {
+        WarnIfTransactionOpen();
         _currentTransaction?.Dispose();
         _currentTransaction = null;
 
@@ -118,6 +176,7 @@ public class RepositoryManager : IRepositoryManager, IDisposable, IAsyncDisposab
 
     public async ValueTask DisposeAsync()
     {
+        WarnIfTransactionOpen();
         if (_currentTransaction != null)
         {
             await _currentTransaction.DisposeAsync();

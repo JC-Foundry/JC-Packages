@@ -17,12 +17,12 @@ public class ContentConversionOptions
 
     /// <summary>
     /// Whether raw HTML embedded in Markdown survives a conversion to HTML. Defaults to
-    /// <c>false</c>, so it is stripped.
+    /// <c>false</c>, so it is shown as text.
     /// </summary>
     /// <remarks>
     /// Markdown permits raw HTML, so a document from an untrusted author can carry a script tag
-    /// through unaltered. Leaving this off removes that route; turning it on means the output has
-    /// to reach <see cref="ContentSanitiser"/> before anything renders it.
+    /// through unaltered. Link and image addresses are not checked either way, so output from
+    /// untrusted Markdown must always go through <see cref="ContentSanitiser"/> before rendering.
     /// </remarks>
     public bool AllowRawHtml { get; set; }
 

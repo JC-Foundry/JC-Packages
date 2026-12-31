@@ -83,6 +83,8 @@ if (!check.Result)
     return BadRequest(check.ErrorMessage);   // check.Error tells the reasons apart
 ```
 
+**Nuance:** the limits a folder was registered with always apply, even if the code saving the file builds its own `FolderModel` with the same name and tenant and different limits, or none.
+
 **Nuance:** the ceiling is 10GB (`ValidationHelper.MaxAllowedBytes`) — a folder or default above it throws `ArgumentOutOfRangeException`. And `ValidationHelper.BlockedExtensions` (`.exe`, `.bat`, `.ps1`, `.dll`, `.js` and about fifty more) is checked **before** any allow-list, so it always wins. Trying to allow one throws:
 
 ```csharp

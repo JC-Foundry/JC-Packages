@@ -1,6 +1,10 @@
 using JC.Web.SEO.Helpers;
 using JC.Web.SEO.Models.Options;
+using JC.Web.SEO.Services;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace JC.Web.SEO.TagHelpers;
@@ -10,7 +14,8 @@ namespace JC.Web.SEO.TagHelpers;
 /// Open Graph and Twitter Card tags. Place inside <c>&lt;head&gt;</c>.
 /// </summary>
 /// <remarks>
-/// Values not supplied fall back to the defaults configured through <c>AddSeoMeta</c>. For
+/// Values not supplied fall back to the defaults configured through <c>AddSeoMeta</c>,
+/// or through <c>AddSeoHost</c> for the request's host. For
 /// JSON-LD structured data, use <see cref="SeoBuilder"/> directly — a tag helper attribute is a
 /// poor fit for a nested object graph.
 /// </remarks>
@@ -25,7 +30,12 @@ namespace JC.Web.SEO.TagHelpers;
 [HtmlTargetElement("seo-meta", TagStructure = TagStructure.WithoutEndTag)]
 public class SeoMetaTagHelper(IOptions<SeoMetaOptions> options) : TagHelper
 {
-    private readonly SeoMetaOptions _options = options.Value;
+    private readonly SeoMetaOptions _sharedOptions = options.Value;
+
+    /// <summary>The view being rendered, whose request decides which host's settings apply. Set by the framework.</summary>
+    [ViewContext]
+    [HtmlAttributeNotBound]
+    public ViewContext? ViewContext { get; set; }
 
     /// <summary>The page title.</summary>
     [HtmlAttributeName("title")]
@@ -62,7 +72,8 @@ public class SeoMetaTagHelper(IOptions<SeoMetaOptions> options) : TagHelper
     /// <inheritdoc />
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
-        var builder = new SeoBuilder(_options);
+        var options = ResolveOptions();
+        var builder = new SeoBuilder(options);
 
         if (!string.IsNullOrWhiteSpace(Title)) builder.Title(Title);
         if (!string.IsNullOrWhiteSpace(Description)) builder.Description(Description);
@@ -72,10 +83,16 @@ public class SeoMetaTagHelper(IOptions<SeoMetaOptions> options) : TagHelper
         if (!string.IsNullOrWhiteSpace(TwitterCard)) builder.TwitterCard(TwitterCard);
 
         if (Index.HasValue || Follow.HasValue)
-            builder.Robots(Index ?? _options.DefaultIndex, Follow ?? _options.DefaultFollow);
+            builder.Robots(Index ?? options.DefaultIndex, Follow ?? options.DefaultFollow);
 
         output.TagName = null;
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Content.SetHtmlContent(builder.Build());
     }
+
+    private SeoMetaOptions ResolveOptions()
+        => ViewContext?.HttpContext is { } context
+           && context.RequestServices.GetService<SeoHostResolver>()?.Find(context.Request) is { } host
+            ? host.Meta
+            : _sharedOptions;
 }

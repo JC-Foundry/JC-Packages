@@ -369,6 +369,8 @@ If the logging transaction fails, the error is logged to the application logger 
 | `ExcludeContent` | From address, subject, all recipients (with type), attachment metadata, send result (success/failure, provider, timestamp, server response, error message) |
 | `FullLog` | Everything in `ExcludeContent`, plus the plain text body and HTML body. The HTML body is only stored when it differs from the plain body |
 
+While [retries](#retrying-failed-emails) are on, `ExcludeContent` also stores the body of a failed email until it is no longer needed.
+
 See [Email setup — Logging modes](Email-Setup.md#logging-modes) for how to configure the logging mode.
 
 ### Attachment logging
@@ -380,6 +382,78 @@ Attachments are recorded as one `EmailAttachmentLog` row each, holding the file 
 The console provider always outputs the email body (plain text) to the application logger, regardless of the logging mode. The logging mode only controls what is persisted to the database. If email body content is sensitive, be aware that console output will still contain it even with `ExcludeContent`.
 
 The console provider never builds a MIME message, so attachments cannot be delivered through it. It logs their names, types and sizes instead, so they are visible during development.
+
+## Retrying failed emails
+
+Turn retries on first: see [Email setup — Retries](Email-Setup.md#retries). A retry works with every provider, including your own `IEmailService`, as long as it logs through `EmailLogService`.
+
+### Automatic retries
+
+`EmailRetryJob` finds failed emails and sends them again, oldest first, up to 50 per run. It stops trying an email after `MaxRetries` attempts, or once the email is older than `AutoRetryMaxAge`.
+
+### Starting a retry yourself
+
+Pass the `EmailLog` ID to `EmailRetryService`:
+
+```csharp
+public class FailedEmailService(EmailRetryService retries)
+{
+    public async Task<bool> ResendAsync(string emailLogId)
+    {
+        var result = await retries.RetryAsync(emailLogId);
+        return result.Succeeded;
+    }
+}
+```
+
+`result.Status` says what happened, such as `AlreadySent` or `ContentUnavailable`. `result.SendResult` holds the error when the send failed.
+
+**Nuance:** a manual retry ignores `MaxRetries` and `AutoRetryMaxAge`, but its attempt still counts towards the automatic limit.
+
+### Retrying another application's emails
+
+An admin application can retry an email logged by another application:
+
+```csharp
+var result = await retries.RetryAsync<ShopDbContext>(emailLogId);
+```
+
+- **It sends with the admin application's own provider and credentials**, and keeps the original from address. Those credentials need permission to send as that address.
+- **Both applications need retries on:** the owning application to store the body, and the admin application to allow the retry.
+- **The body is left in place**, as the owning application's logging mode decides whether to keep it. Its own `EmailRetryJob` deletes it.
+
+**Warning:** only do this when both applications can send from the same mail account. If the other application has its own Microsoft tenant or mailbox, the admin application cannot send as its address, so retries will usually fail, or arrive from the wrong account. Let that application retry its own emails instead. The same applies to `EmailRetryJob<TContext>`.
+
+**Nuance:** `EmailRetryJob<TContext>` applies the settings of the application running it, including deleting bodies under `ExcludeContent`. Run it for each database from one application only.
+
+### What cannot be retried
+
+- **Emails with attachments.** Attachment content is never stored, so they would arrive incomplete.
+- **Emails that fail validation.** They would fail every time.
+- **Emails that failed before retries were turned on**, unless `FullLog` stored the body.
+
+### How long the body is kept
+
+Under `ExcludeContent`, the body is deleted as soon as a retry succeeds. `EmailRetryJob` deletes the rest when:
+
+- the email is older than `ContentRetentionDays`, or
+- automatic retries have finished and manual retries are not allowed.
+
+Under `FullLog`, bodies stay until `EmailLogCleanupJob` deletes the whole log.
+
+**Nuance:** the job also deletes the bodies of failed emails that an earlier `FullLog` setting stored, once they meet the same rules.
+
+### Every attempt is logged
+
+Each attempt adds an `EmailSentLog` to the original `EmailLog`, so one email can have several. The email was sent if any of them succeeded.
+
+### When an email could be sent twice
+
+This is rare, but possible:
+
+- **The email sends, but saving its result fails.** The email still looks unsent, so the next run may send it again. The job stops when this happens, so one database problem cannot repeat a whole batch.
+- **Two applications retry the same email at the same moment.** Within one application, a second retry returns `InProgress` instead.
+- **The connection drops after the mail server accepts the email but before it replies.** The attempt is logged as failed.
 
 ## Next steps
 

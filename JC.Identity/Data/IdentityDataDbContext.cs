@@ -4,6 +4,7 @@ using JC.Core.Models;
 using JC.Core.Models.Auditing;
 using JC.Core.Services;
 using JC.Identity.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -51,6 +52,12 @@ public class IdentityDataDbContext<TUser, TRole> : IdentityDbContext<TUser, TRol
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var auditService = new AuditService(this, _appServices, _userInfo);
+
+        // User tokens hold the authenticator key and recovery codes.
+        auditService.Redact(typeof(IdentityUser<string>),
+            nameof(IdentityUser<string>.PasswordHash), nameof(IdentityUser<string>.SecurityStamp));
+        auditService.Redact(typeof(IdentityUserToken<string>), nameof(IdentityUserToken<string>.Value));
+
         var pendingCreates = await auditService.ProcessChangesAsync(ChangeTracker);
         var result = await base.SaveChangesAsync(cancellationToken);
         if (pendingCreates.Count > 0)

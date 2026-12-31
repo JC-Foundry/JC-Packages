@@ -293,6 +293,38 @@ Bound from `Web:SEO:Meta`, available as `SeoMetaOptions.ConfigSection`. These ar
 
 **Canonical URLs and `og:image` should be absolute.** Without `BaseUrl`, a page supplying a relative path emits that relative value unchanged, and a relative canonical is widely ignored.
 
+### AddSeoHost — settings per host
+
+For an application that serves more than one host. Each host starts from the shared settings above and changes only what you set. Any host you do not register uses the shared settings.
+
+```csharp
+builder.Services.AddSeo(builder.Configuration);
+
+builder.Services.AddSeoHost("shop.example.com", "https://shop.example.com",
+    sitemap: options => options.Add("/offers"),
+    robots: options => options.Disallow("*", "/basket"),
+    meta: options => options.SiteName = "Example Shop");
+
+builder.Services.AddSeoHost("*.example.com",
+    meta: options => options.DefaultIndex = false);
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `host` | `string` | — | The host the application receives, without a scheme or path. `*.example.com` matches any subdomain but not `example.com` itself. May include a port; without one, any port matches. A port on its own, such as `:5000`, matches any host |
+| `baseUrl` | `string?` | `null` | Public base URL for this host. Sets `BaseUrl` on both the sitemap and meta options, before the callbacks run. When null or blank, the shared base URLs apply |
+| `sitemap` | `Action<SitemapOptions>?` | `null` | Changes the sitemap options for this host |
+| `robots` | `Action<RobotsOptions>?` | `null` | Changes the robots.txt options for this host |
+| `meta` | `Action<SeoMetaOptions>?` | `null` | Changes the meta defaults for this host |
+
+- **The most specific host wins:** an exact host before a wildcard, then one with a port, then the longest.
+- **`host` and `baseUrl` can differ.** Behind a reverse proxy, `host` is what the application receives, and `baseUrl` is what visitors use.
+- **Lists extend the shared ones.** `Disallow` and `Add` add to the shared entries. Call `Clear()` on the list first to replace them.
+- **Registering the same host twice throws**, as does passing a URL instead of a host.
+- **If middleware changes the request's host**, register `UseSeo` after it.
+
+It sets options only, so `AddSeo` (or the individual registrations) and `UseSeo` are still needed. See [Serving several hosts](SEO-Guide.md#serving-several-hosts).
+
 ### Middleware — individual registration
 
 `UseSeo` calls both. Register them separately when an application serves only one:
@@ -310,7 +342,8 @@ Both only handle `GET`; any other method passes straight through. Both must prec
 
 1. Request `/robots.txt` — it should return `text/plain` with a `User-agent:` group and, when a sitemap is registered, a `Sitemap:` line pointing at an absolute URL.
 2. Request `/sitemap.xml` — it should return `application/xml` with a `<urlset>` listing your Razor Pages. If it returns your application's 404 page instead, `UseSitemap` is missing or registered after something that handled the request first; if it returns 403, it is registered after the bot filter.
-3. Add `<seo-meta title="Test" />` to a view and check the rendered source for a `<title>` and the `og:` and `twitter:` meta tags.
+3. With several hosts, request both files on each one, and check that the URLs and pages belong to that host.
+4. Add `<seo-meta title="Test" />` to a view and check the rendered source for a `<title>` and the `og:` and `twitter:` meta tags.
 
 ## Next steps
 

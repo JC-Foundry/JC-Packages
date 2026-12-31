@@ -6,7 +6,8 @@ using JC.Core.Models.Auditing;
 namespace JC.Communication.Logging.Models.Email;
 
 /// <summary>
-/// Persisted log entry for email body content. Only created when <see cref="JC.Communication.Email.Models.Options.EmailLoggingMode.FullLog"/> is used.
+/// Persisted log entry for email body content. Only created when <see cref="JC.Communication.Email.Models.Options.EmailLoggingMode.FullLog"/> is used,
+/// or while a failed email can still be retried.
 /// Linked to an <see cref="EmailLog"/> as a one-to-one relationship.
 /// </summary>
 public class EmailContentLog : LogModel

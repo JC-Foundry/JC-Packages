@@ -100,7 +100,7 @@ public static class RestoredPackageReader
             return null;
 
         var repository = new NuspecReader(Path.Combine(folder, nuspec)).GetRepositoryMetadata();
-        if (!string.Equals(repository?.Url, RepositoryUrl, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(repository.Url, RepositoryUrl, StringComparison.OrdinalIgnoreCase))
             return null;
 
         var guides = files
@@ -116,7 +116,7 @@ public static class RestoredPackageReader
             version,
             uses,
             RepositoryUrl,
-            string.IsNullOrWhiteSpace(repository!.Commit) ? null : repository.Commit,
+            string.IsNullOrWhiteSpace(repository.Commit) ? null : repository.Commit,
             guides,
             files.Where(f => f.StartsWith(PackagedReleaseNotesFolder, StringComparison.Ordinal))
                 .Order(StringComparer.Ordinal)

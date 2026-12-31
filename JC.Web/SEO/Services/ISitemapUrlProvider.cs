@@ -9,7 +9,8 @@ namespace JC.Web.SEO.Services;
 /// </summary>
 /// <remarks>
 /// Implementations are resolved per request and may depend on scoped services such as a DbContext.
-/// Results are not cached, so every sitemap request re-runs every provider.
+/// Results are not cached, so every sitemap request re-runs every provider. Inject
+/// <see cref="ISeoHostContext"/> when the URLs differ between hosts.
 /// </remarks>
 /// <example>
 /// <code>

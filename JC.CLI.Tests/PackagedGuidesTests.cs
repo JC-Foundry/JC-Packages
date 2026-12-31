@@ -38,6 +38,26 @@ public class PackagedGuidesTests(PackedSuite suite) : IClassFixture<PackedSuite>
     }
 
     [Fact]
+    public void Every_Tailwind_safelist_ships_in_its_package()
+    {
+        var expected = suite.Files.Keys
+            .Where(id => Directory.Exists(Path.Combine(Repository.Root, id)))
+            .SelectMany(id => Directory.GetFiles(Path.Combine(Repository.Root, id), "*.tailwind.css", SearchOption.AllDirectories)
+                .Select(file => Path.GetRelativePath(Repository.Root, file).Replace('\\', '/'))
+                .Where(file => !file.Contains("/bin/") && !file.Contains("/obj/"))
+                .Select(file => $"{id}: contentFiles/any/any/{Path.GetFileName(file)}"))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        var actual = suite.Files.SelectMany(package => package.Value
+            .Where(file => file.EndsWith(".tailwind.css", StringComparison.Ordinal))
+            .Select(file => $"{package.Key}: {file}"));
+
+        Assert.NotEmpty(expected);
+        Assert.Equal(expected, actual.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public void Every_package_has_guidance() => Assert.All(suite.Packages, p => Assert.True(
         p.Guides.Count > 0 || suite.Packages.Any(x => GuideSources.Parents.TryGetValue(p.Id, out var s) && x.Id == s.Parent),
         $"{p.Id} has no guides, parent or README"));

@@ -125,13 +125,49 @@ Entity representing a single audit trail record capturing who performed what act
 | `IsActionIdPreferred` | `bool` | `false` | get; set; | Whether `ActionUserId` should be preferred over `UserId` as the true actor. `true` when `ActionUserId` is populated, is not `IUserInfo.MissingUserInfoId`, and differs from `UserId`; otherwise `false`. |
 | `TableName` | `string?` | `null` | get; set; | The database table name affected by the action. |
 | `EntityKey` | `string?` | `null` | get; set; | JSON-serialised primary key of the audited entity, keyed by property name (e.g. `{"Id":"abc"}` or, for composite keys, `{"ThreadId":"abc","UserId":"xyz"}`). `null` for keyless entities or if serialisation fails. |
-| `ActionData` | `string?` | `null` | get; set; | JSON-serialised entity data. For creates, contains all non-null property values. For updates, contains a `From`/`To` diff of modified properties. |
+| `ActionData` | `string?` | `null` | get; set; | JSON-serialised entity data. For creates, contains all non-null property values. For updates, contains a `From`/`To` diff of modified properties. Redacted values appear as `[redacted]`. |
 
 Every column except `ActionData` is length-constrained: `Id` 36, `EntityKey` 512, and `UserId`, `UserName`, `ActionUserId`, `SourceApplication` and `TableName` 256 each. `ActionData` is deliberately unbounded, since an entity snapshot has no sensible ceiling.
 
 These lengths come from `AuditEntryMapping`, not from the model's attributes — fluent configuration wins over data annotations in EF Core, so the mapping is what shapes the columns.
 
 The audit service truncates each value to fit before writing, so an over-long table name or key never fails the save. Truncation is silent — a value longer than its column is shortened rather than rejected.
+
+---
+
+## AuditRedactAttribute
+
+**Namespace:** `JC.Core.Models.Auditing`
+
+Keeps a property's value out of the audit trail. Goes on a property, and declares no members. A change is still recorded, with any non-null value shown as `[redacted]`.
+
+---
+
+## CoreAuditOptions
+
+**Namespace:** `JC.Core.Models.Options`
+
+Options controlling the audit trail.
+
+### Properties
+
+| Property | Type | Default | Access | Description |
+|----------|------|---------|--------|-------------|
+| `ApplicationName` | `string?` | `null` | get; set; | The application name stamped onto `AuditEntry.SourceApplication`. |
+
+### Methods
+
+#### Redact\<TEntity\>(params string[] propertyNames)
+
+**Returns:** `CoreAuditOptions`
+
+**Constraint:** `TEntity : class`
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `propertyNames` | `string[]` | — | The names of the properties to redact. |
+
+Does the same as `AuditRedactAttribute`, for a class you cannot edit. Also applies to derived classes. Throws `ArgumentException` if the class has no public property with a given name.
 
 ---
 
@@ -823,7 +859,7 @@ Non-generic overload of `For<T>()`, for callers that only have a `Type` at runti
 |-----------|------|---------|-------------|
 | `cancellationToken` | `CancellationToken` | `default` | A token to cancel the operation. |
 
-Begins a database transaction on the underlying `DbContext` and stores a reference to it for use by `CommitTransactionAsync` and `RollbackTransactionAsync`. If a transaction has already been started on this manager, the existing transaction is returned rather than a new one being created.
+Begins a database transaction on the underlying `DbContext` and stores a reference to it for use by `CommitTransactionAsync` and `RollbackTransactionAsync`. If a transaction has already been started on this manager, the call joins it and returns the existing one. Each call needs its own `CommitTransactionAsync` or `RollbackTransactionAsync`; do not end the returned transaction directly. If one is still open when the manager is disposed, its changes are not saved and a warning is logged.
 
 ---
 
@@ -835,7 +871,7 @@ Begins a database transaction on the underlying `DbContext` and stores a referen
 |-----------|------|---------|-------------|
 | `cancellationToken` | `CancellationToken` | `default` | A token to cancel the operation. |
 
-Calls `SaveChangesAsync` on the underlying `DbContext`, then commits the current transaction and disposes it. Throws `InvalidOperationException` if no transaction has been started.
+Calls `SaveChangesAsync` on the underlying `DbContext`. If this is the outermost use of the transaction, it then commits and disposes it; a nested call only saves. Throws `InvalidOperationException` if no transaction has been started, or if a nested use of it was rolled back.
 
 ---
 
@@ -845,9 +881,9 @@ Calls `SaveChangesAsync` on the underlying `DbContext`, then commits the current
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `cancellationToken` | `CancellationToken` | `default` | A token to cancel the operation. |
+| `cancellationToken` | `CancellationToken` | `default` | Not used: a rollback always runs to completion. |
 
-Rolls back the current transaction and disposes it, discarding all pending changes. Throws `InvalidOperationException` if no transaction has been started.
+Rolls back the current transaction, disposes it and clears the context's change tracker. A nested call clears the tracker and marks the transaction so it can only be rolled back, which happens when the outermost caller ends it. That discards every change waiting to be saved, including any made before the transaction began (a warning is logged when there were some), and entities loaded earlier are no longer tracked. Throws `InvalidOperationException` if no transaction has been started.
 
 ---
 
@@ -871,9 +907,9 @@ Persists all pending changes to the database without committing or rolling back 
 
 **Constraint:** `TContext : DbContext`
 
-Deletes audit entries in `TContext`'s database older than the configured retention period. Respects minimum retention records (globally or per table) and processes deletions in configurable chunks. A non-generic `AuditCleanupJob` is also provided that targets your default context; use the generic form (e.g. `AuditCleanupJob<AppDbContext>`) to target a specific managed context.
+Deletes audit entries in `TContext`'s database older than the configured retention period. Respects minimum retention records (globally or per table) and limits how many entries each run deletes. A non-generic `AuditCleanupJob` is also provided that targets your default context; use the generic form (e.g. `AuditCleanupJob<AppDbContext>`) to target a specific managed context.
 
-The job resolves the `AuditEntry` repository for `TContext` via `IRepositoryManager.For<TContext>()`, then queries all `AuditEntry` records with an `AuditDate` before the cutoff (`DateTime.UtcNow` minus `AuditRetentionMonths`), ordered by `AuditDate` descending. If `AuditCleanupChunkingValue` is greater than zero, the result set is truncated to that size. If `MinimumRetentionRecords` is set, the job ensures that many entries are retained — either per table (when `RetentionRecordsPerTable` is `true`, grouping by `TableName`) or globally. Entries beyond the retention minimum are hard-deleted via `IRepositoryContext<AuditEntry>.DeleteRangeAsync`.
+The job resolves the `AuditEntry` repository for `TContext` via `IRepositoryManager.For<TContext>()`, then counts the `AuditEntry` records with an `AuditDate` before the cutoff (`DateTime.UtcNow` minus `AuditRetentionMonths`). The newest `MinimumRetentionRecords` of those are kept, either per table (when `RetentionRecordsPerTable` is `true`, grouping by `TableName`, largest first) or globally. The rest are selected oldest first, up to `AuditCleanupChunkingValue` in total (`0` for no limit), and hard-deleted via `IRepositoryContext<AuditEntry>.DeleteRangeAsync`.
 
 Controlled by `CoreBackgroundJobOptions.EnableAuditCleanupJob` — if `false`, `ExecuteAsync` returns immediately. See [Setup](Setup.md#configurecorebackgroundjobs--background-job-options) for configuration.
 

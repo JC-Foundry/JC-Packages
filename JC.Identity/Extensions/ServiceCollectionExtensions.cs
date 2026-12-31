@@ -19,6 +19,8 @@ namespace JC.Identity.Extensions;
 /// </summary>
 public static class ServiceCollectionExtensions
 {
+    private static readonly TimeSpan DefaultSignInRecheckInterval = TimeSpan.FromMinutes(1);
+
     /// <summary>
     /// Registers ASP.NET Core Identity with Entity Framework stores and all JC.Identity services.
     /// This is the recommended entry point — it handles both ASP.NET Identity and JC.Identity registration in one call.
@@ -46,6 +48,7 @@ public static class ServiceCollectionExtensions
             .AddDefaultTokenProviders();
 
         ConfigureIdentityCookie(services, configureCookie);
+        ConfigureSignInRecheck(services);
         services.AddIdentityServices<TUser, TRole, UserInfo>(configureMiddleware);
 
         return services;
@@ -80,6 +83,7 @@ public static class ServiceCollectionExtensions
             .AddDefaultTokenProviders();
 
         ConfigureIdentityCookie(services, configureCookie);
+        ConfigureSignInRecheck(services);
         services.AddIdentityServices<TUser, TRole, TUserInfo>(configureMiddleware);
 
         return services;
@@ -98,6 +102,11 @@ public static class ServiceCollectionExtensions
             options.AccessDeniedPath = "/Identity/Account/AccessDenied";
         }));
     }
+
+    // ASP.NET Core Identity waits 30 minutes, which leaves a disabled user signed in for that long.
+    private static void ConfigureSignInRecheck(IServiceCollection services)
+        => services.Configure<SecurityStampValidatorOptions>(options =>
+            options.ValidationInterval = DefaultSignInRecheckInterval);
 
     /// <summary>
     /// Registers only the JC.Identity services — authentication, authorisation, the shared identity
