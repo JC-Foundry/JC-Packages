@@ -14,7 +14,7 @@ See minor and patch releases below.
 | Status | Meaning |
 |--------|---------|
 | Supported | The current major version. Receives features, fixes and security updates |
-| Retired | Superseded, but its .NET versions and dependencies are still supported. Receives fixes and security updates, but no new features |
+| Retired | Superseded, but its .NET versions and dependencies are still supported. Receives security updates only, such as when a dependency has a known vulnerability |
 | Unsupported | End of life: its .NET versions or dependencies are no longer supported. Receives nothing |
 
 Minor and patch versions have the status of their major version. Notes for unsupported versions are archived, and are not included in the packages.
