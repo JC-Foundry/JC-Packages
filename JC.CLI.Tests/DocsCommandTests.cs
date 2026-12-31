@@ -188,6 +188,20 @@ public sealed class DocsCommandTests : IDisposable
         Assert.Equal(DocsCommand.Success, _app.Run("status"));
     }
 
+    [Theory]
+    [InlineData("8.2.3", "8.2.2", "8.2.0")] // Archived with a new release
+    [InlineData("8.2.2", "8.2.2", "8.2.0")] // Another package reaching a number already used
+    [InlineData("8.2.2", "8.2.0", "8.1.1")] // A patch to an older minor
+    public void Archiving_old_releases_does_not_make_the_notes_look_older(params string[] releases)
+    {
+        _app.Restore(
+            WithNotes(Core("8.2.2"), "8.2.2", "8.2.0", "7.1.1", "7.1.0", "7.0.0", "6.0.0"),
+            WithNotes(Jobs("8.0.9"), releases));
+        Sync();
+
+        Assert.Contains("These are from JC.BackgroundJobs 8.0.9", _app.Read("INDEX.md"));
+    }
+
     [Fact]
     public void Release_notes_do_not_replace_parent_guides_or_readmes()
     {

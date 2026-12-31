@@ -8,7 +8,7 @@ namespace JC.CLI.Services;
 /// <summary>Decides which versions an update moves to. Changes nothing.</summary>
 public partial class UpdatePlanner(PackageFeeds feeds)
 {
-    private const string ReleaseNotesUrl = "https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/Release-Notes";
+    private const string ReleaseNotesUrl = "https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/Release-Notes/README.md";
 
     [GeneratedRegex(@"^(?<major>\d+)\.(?<minor>\d+)$")]
     private static partial Regex MajorMinorPattern();
@@ -168,13 +168,15 @@ public partial class UpdatePlanner(PackageFeeds feeds)
         List<PackageChange> changes,
         UpdateRequest request)
     {
-        var notes = changes
+        var newMajors = changes
             .Where(c => SuitePackages.IsInSuite(c.Id))
             .SelectMany(c => c.References.SelectMany(r => Enumerable.Range(r.Version!.Major + 1, Math.Max(0, c.To.Major - r.Version.Major))))
             .Distinct()
             .Order()
-            .Select(major => $"Version {major} has breaking changes. Upgrade steps: {ReleaseNotesUrl}/v{major}.0.0.md")
             .ToList();
+        var notes = new List<string>();
+        if (newMajors.Count > 0)
+            notes.Add($"This moves to a new major version, with breaking changes. Follow the upgrade steps for {string.Join(", ", newMajors.Select(m => $"v{m}.0.0"))}: {ReleaseNotesUrl}");
         if (request.Version is not null)
             return notes;
 
@@ -187,7 +189,7 @@ public partial class UpdatePlanner(PackageFeeds feeds)
         if (request.Level == UpdateLevel.Patch && stable.Where(v => v.Major == reached.Major && v.Minor > reached.Minor).Max() is { } minor)
             notes.Add($"{minor} is available. Leave out --patch to move to it.");
         if (request.Level != UpdateLevel.Major && stable.Where(v => v.Major > reached.Major).Max() is { } major)
-            notes.Add($"{major} is available, with breaking changes. Use --major to move to it. Upgrade steps: {ReleaseNotesUrl}/v{major.Major}.0.0.md");
+            notes.Add($"{major} is available, with breaking changes. Use --major to move to it. Upgrade steps: {ReleaseNotesUrl}");
         return notes;
     }
 

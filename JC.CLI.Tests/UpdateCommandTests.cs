@@ -80,7 +80,7 @@ public sealed class UpdateCommandTests : IDisposable
         Assert.Contains("9.0.0 is available", _app.Console);
 
         await Edit("--major");
-        Assert.Contains("Version 9 has breaking changes. Upgrade steps: https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/Release-Notes/v9.0.0.md", _app.Console);
+        Assert.Contains("Follow the upgrade steps for v9.0.0: https://github.com/JC-Foundry/JC-Packages/blob/master/Documentation/Release-Notes/README.md", _app.Console);
     }
 
     [Fact]
